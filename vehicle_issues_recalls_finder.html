@@ -1449,7 +1449,6 @@
                 renderTsbNotes();
                 showToast('TSB note removed');
             }
-            }
 
             function setLoading(isLoading) {
                 loadingSection.classList.toggle('hidden', !isLoading);
@@ -1748,10 +1747,18 @@
 
                 let recallsError = false;
                 let complaintsError = false;
+                let recallsErrMsg = '';
+                let complaintsErrMsg = '';
+
+                async function fetchNhtsa(url) {
+                    const res = await fetch(url, { mode: 'cors' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                }
 
                 const [recallsRes, complaintsRes] = await Promise.allSettled([
-                    fetch(recallsUrl).then(r => { if (!r.ok) throw new Error('Recalls API error'); return r.json(); }),
-                    fetch(complaintsUrl).then(r => { if (!r.ok) throw new Error('Complaints API error'); return r.json(); })
+                    fetchNhtsa(recallsUrl),
+                    fetchNhtsa(complaintsUrl)
                 ]);
 
                 if (recallsRes.status === 'fulfilled') {
@@ -1759,6 +1766,7 @@
                 } else {
                     rawRecalls = [];
                     recallsError = true;
+                    recallsErrMsg = recallsRes.reason?.message || 'Network error';
                 }
 
                 if (complaintsRes.status === 'fulfilled') {
@@ -1766,6 +1774,7 @@
                 } else {
                     rawComplaints = [];
                     complaintsError = true;
+                    complaintsErrMsg = complaintsRes.reason?.message || 'Network error';
                 }
 
                 const severeCount = rawComplaints.filter(c => c.crash || c.fire).length;
@@ -1782,7 +1791,7 @@
 
                 if (complaintsError) {
                     mechanicalSection.classList.add('hidden');
-                    componentsList.innerHTML = `<div class="state-box error">Unable to load NHTSA complaints right now. Check connection or try again.</div>`;
+                    componentsList.innerHTML = `<div class="state-box error">Unable to load NHTSA complaints (${escapeHTML(complaintsErrMsg)}). Check connection or open the live GitHub Pages URL.</div>`;
                     systemsCountBadge.textContent = 'Error';
                 } else {
                     renderMechanicalFailures();
@@ -1792,7 +1801,7 @@
                 if (recallsError) {
                     recallsBadge.textContent = 'Error';
                     recallsBadge.className = 'badge badge-red';
-                    recallsList.innerHTML = `<div class="state-box error">Unable to load NHTSA recalls right now. Check connection or try again.</div>`;
+                    recallsList.innerHTML = `<div class="state-box error">Unable to load NHTSA recalls (${escapeHTML(recallsErrMsg)}). Check connection or open the live GitHub Pages URL.</div>`;
                 } else {
                     renderRecalls();
                 }
@@ -1924,6 +1933,26 @@
                 const rm = e.target.closest('[data-remove-tsb]');
                 if (rm) {
                     removeTsbNote(Number(rm.dataset.removeTsb));
+                }
+            });
+
+            // Restore filter & sort controls
+            issueFilterInput.addEventListener('input', renderComponents);
+            btnSortToggle.addEventListener('click', () => {
+                sortMode = sortMode === 'count' ? 'alpha' : 'count';
+                btnSortToggle.textContent = sortMode === 'count' ? 'Sort: Count ↓' : 'Sort: A–Z';
+                renderComponents();
+            });
+
+            // Restore accordion expand/collapse for all 3 sections
+            document.addEventListener('click', (e) => {
+                const trigger = e.target.closest('.comp-trigger, .recall-trigger, .mech-snippet-trigger');
+                if (!trigger) return;
+                const item = trigger.closest('[data-accordion]');
+                if (!item) return;
+                const isOpen = item.classList.toggle('open');
+                if (trigger.classList.contains('mech-snippet-trigger')) {
+                    trigger.setAttribute('aria-expanded', String(isOpen));
                 }
             });
 
