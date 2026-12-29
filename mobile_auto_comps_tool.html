@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AutoComps — Mobile Consulting Tool</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        surface: {
+                            950: '#09090b',
+                            900: '#121215',
+                            850: '#18181c',
+                            800: '#1f1f24',
+                            700: '#2e2e36',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom crisp dark-mode styling & mobile tap optimization */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        /* Hide number input spinners for cleaner mobile look */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* Crisp focus ring */
+        .field-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+        }
+        /* Smooth toast animation */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: slideUp 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-14">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-surface-950/90 backdrop-blur-md border-b border-surface-800">
+        <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                    <!-- Car / Radar SVG Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                        <circle cx="7" cy="17" r="2"/>
+                        <path d="M9 17h6"/>
+                        <circle cx="17" cy="17" r="2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-white leading-none">AutoComps</h1>
+                    <p class="text-[11px] font-medium text-zinc-400 mt-0.5">Field Valuation &amp; Comps</p>
+                </div>
+            </div>
+            <button id="btnResetAll" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold text-zinc-300 bg-surface-850 hover:bg-surface-800 border border-surface-700 active:scale-95 transition">
+                Clear / Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-xl mx-auto px-4 pt-4 space-y-5">
+
+        <!-- SECTION 1: Vehicle & Location Inputs -->
+        <section class="bg-surface-900 border border-surface-800 rounded-2xl p-4 shadow-lg">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    1. Vehicle &amp; Location
+                </h2>
+                <span id="saveIndicator" class="text-[11px] font-medium text-zinc-500 transition-opacity">Auto-saved</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <!-- Year -->
+                <div>
+                    <label for="inputYear" class="block text-xs font-semibold text-zinc-400 mb-1.5">Year *</label>
+                    <input id="inputYear" type="number" inputmode="numeric" placeholder="e.g. 2018" min="1950" max="2028"
+                        class="field-input w-full h-12 px-3.5 rounded-xl bg-surface-950 border border-surface-700 text-white placeholder-zinc-600 text-base font-semibold">
+                </div>
+                <!-- Target Mileage -->
+                <div>
+                    <label for="inputMileage" class="block text-xs font-semibold text-zinc-400 mb-1.5">Target Mileage</label>
+                    <input id="inputMileage" type="number" inputmode="numeric" placeholder="e.g. 85000" min="0"
+                        class="field-input w-full h-12 px-3.5 rounded-xl bg-surface-950 border border-surface-700 text-white placeholder-zinc-600 text-base font-semibold">
+                </div>
+                <!-- Make -->
+                <div>
+                    <label for="inputMake" class="block text-xs font-semibold text-zinc-400 mb-1.5">Make *</label>
+                    <input id="inputMake" type="text" autocomplete="off" placeholder="e.g. Toyota"
+                        class="field-input w-full h-12 px-3.5 rounded-xl bg-surface-950 border border-surface-700 text-white placeholder-zinc-600 text-base font-semibold">
+                </div>
+                <!-- Model -->
+                <div>
+                    <label for="inputModel" class="block text-xs font-semibold text-zinc-400 mb-1.5">Model *</label>
+                    <input id="inputModel" type="text" autocomplete="off" placeholder="e.g. Tacoma"
+                        class="field-input w-full h-12 px-3.5 rounded-xl bg-surface-950 border border-surface-700 text-white placeholder-zinc-600 text-base font-semibold">
+                </div>
+                <!-- Trim (Optional) -->
+                <div class="col-span-2">
+                    <label for="inputTrim" class="block text-xs font-semibold text-zinc-400 mb-1.5">Trim <span class="text-zinc-600 font-normal">(optional)</span></label>
+                    <input id="inputTrim" type="text" autocomplete="off" placeholder="e.g. TRD Off-Road, EX-L, XLT"
+                        class="field-input w-full h-12 px-3.5 rounded-xl bg-surface-950 border border-surface-700 text-white placeholder-zinc-600 text-base font-semibold">
+                </div>
+                <!-- ZIP Code -->
+                <div>
+                    <label for="inputZip" class="block text-xs font-semibold text-zinc-400 mb-1.5">ZIP Code *</label>
+                    <input id="inputZip" type="tel" inputmode="numeric" maxlength="5" placeholder="e.g. 30301"
+                        class="field-input w-full h-12 px-3.5 rounded-xl bg-surface-950 border border-surface-700 text-white placeholder-zinc-600 text-base font-semibold tracking-wider">
+                </div>
+                <!-- Search Radius -->
+                <div>
+                    <label for="inputRadius" class="block text-xs font-semibold text-zinc-400 mb-1.5">Search Radius</label>
+                    <select id="inputRadius"
+                        class="field-input w-full h-12 px-3 rounded-xl bg-surface-950 border border-surface-700 text-white text-base font-semibold">
+                        <option value="10">10 miles</option>
+                        <option value="25">25 miles</option>
+                        <option value="50" selected>50 miles</option>
+                        <option value="75">75 miles</option>
+                        <option value="100">100 miles</option>
+                        <option value="200">200 miles</option>
+                        <option value="500">500 miles</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: One-Click Local Private-Party Search Buttons -->
+        <section class="bg-surface-900 border border-surface-800 rounded-2xl p-4 shadow-lg">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    2. Private-Party Search
+                </h2>
+                <span id="searchStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                    Enter Year/Make/Model/ZIP
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="searchButtonsGrid">
+                <!-- Facebook Marketplace -->
+                <a id="linkFB" href="#" target="_blank" rel="noopener noreferrer" data-search-btn
+                   class="search-btn flex items-center justify-between px-4 py-3.5 rounded-xl bg-surface-850 border border-surface-700 text-white font-semibold text-sm active:scale-[0.98] transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">FB</span>
+                        <span>
+                            <span class="block leading-tight">FB Marketplace</span>
+                            <span class="block text-[11px] font-normal text-zinc-400">Vehicles &amp; local feed</span>
+                        </span>
+                    </span>
+                    <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+
+                <!-- Craigslist (By-Owner) -->
+                <a id="linkCL" href="#" target="_blank" rel="noopener noreferrer" data-search-btn
+                   class="search-btn flex items-center justify-between px-4 py-3.5 rounded-xl bg-surface-850 border border-surface-700 text-white font-semibold text-sm active:scale-[0.98] transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-purple-600/20 text-purple-400 flex items-center justify-center font-bold text-xs border border-purple-500/30">CL</span>
+                        <span>
+                            <span class="block leading-tight">Craigslist (Owner)</span>
+                            <span class="block text-[11px] font-normal text-zinc-400">Cars+trucks by owner</span>
+                        </span>
+                    </span>
+                    <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+
+                <!-- AutoTrader (Private) -->
+                <a id="linkAT" href="#" target="_blank" rel="noopener noreferrer" data-search-btn
+                   class="search-btn flex items-center justify-between px-4 py-3.5 rounded-xl bg-surface-850 border border-surface-700 text-white font-semibold text-sm active:scale-[0.98] transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold text-xs border border-orange-500/30">AT</span>
+                        <span>
+                            <span class="block leading-tight">AutoTrader</span>
+                            <span class="block text-[11px] font-normal text-zinc-400">Private seller filter</span>
+                        </span>
+                    </span>
+                    <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+
+                <!-- Cars.com (Private) -->
+                <a id="linkCars" href="#" target="_blank" rel="noopener noreferrer" data-search-btn
+                   class="search-btn flex items-center justify-between px-4 py-3.5 rounded-xl bg-surface-850 border border-surface-700 text-white font-semibold text-sm active:scale-[0.98] transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs border border-indigo-500/30">C</span>
+                        <span>
+                            <span class="block leading-tight">Cars.com</span>
+                            <span class="block text-[11px] font-normal text-zinc-400">Private seller filter</span>
+                        </span>
+                    </span>
+                    <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+
+                <!-- KBB Value Lookup -->
+                <a id="linkKBB" href="#" target="_blank" rel="noopener noreferrer" data-search-btn
+                   class="search-btn flex items-center justify-between px-4 py-3.5 rounded-xl bg-surface-850 border border-surface-700 text-white font-semibold text-sm active:scale-[0.98] transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-[11px] border border-emerald-500/30">KBB</span>
+                        <span>
+                            <span class="block leading-tight">Kelley Blue Book</span>
+                            <span class="block text-[11px] font-normal text-zinc-400">Private-party value</span>
+                        </span>
+                    </span>
+                    <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+
+                <!-- Edmunds Value Lookup -->
+                <a id="linkEdmunds" href="#" target="_blank" rel="noopener noreferrer" data-search-btn
+                   class="search-btn flex items-center justify-between px-4 py-3.5 rounded-xl bg-surface-850 border border-surface-700 text-white font-semibold text-sm active:scale-[0.98] transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-[11px] border border-cyan-500/30">ED</span>
+                        <span>
+                            <span class="block leading-tight">Edmunds</span>
+                            <span class="block text-[11px] font-normal text-zinc-400">Appraisal &amp; values</span>
+                        </span>
+                    </span>
+                    <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+            </div>
+
+            <p class="text-[11px] text-zinc-500 mt-3 leading-relaxed">
+                Tip: Exact make/model or ZIP filters may occasionally need a quick tap on the target site depending on their mobile app routing.
+            </p>
+        </section>
+
+        <!-- SECTION 3: Quick Price Comps Calculator -->
+        <section class="bg-surface-900 border border-surface-800 rounded-2xl p-4 shadow-lg">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    3. Price Comps Calculator
+                </h2>
+                <button id="btnClearComps" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-zinc-300 bg-surface-850 hover:bg-surface-800 border border-surface-700 active:scale-95 transition">
+                    Clear Comps
+                </button>
+            </div>
+
+            <!-- Column Headers -->
+            <div class="grid grid-cols-12 gap-2 px-1 mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                <div class="col-span-1">#</div>
+                <div class="col-span-6">Asking Price ($)</div>
+                <div class="col-span-5">Mileage (opt.)</div>
+            </div>
+
+            <!-- 6 Compact Comp Rows -->
+            <div id="compsRowsContainer" class="space-y-2 mb-5">
+                <!-- Rows generated cleanly by JS -->
+            </div>
+
+            <!-- Real-time Stats Output Card -->
+            <div class="bg-surface-950 border border-surface-800 rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between border-b border-surface-800 pb-2">
+                    <span class="text-xs font-semibold text-zinc-400">Live Market Summary</span>
+                    <span id="compCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-surface-800 text-zinc-300">0 Comps</span>
+                </div>
+
+                <!-- 4-Stat Grid: Low / High / Avg / Median -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="bg-surface-900 border border-surface-800 rounded-lg p-2.5">
+                        <div class="text-[11px] text-zinc-500 font-medium">Low</div>
+                        <div id="statLow" class="text-base font-bold text-white mt-0.5">--</div>
+                    </div>
+                    <div class="bg-surface-900 border border-surface-800 rounded-lg p-2.5">
+                        <div class="text-[11px] text-zinc-500 font-medium">High</div>
+                        <div id="statHigh" class="text-base font-bold text-white mt-0.5">--</div>
+                    </div>
+                    <div class="bg-surface-900 border border-surface-800 rounded-lg p-2.5">
+                        <div class="text-[11px] text-zinc-500 font-medium">Average</div>
+                        <div id="statAvg" class="text-base font-bold text-white mt-0.5">--</div>
+                    </div>
+                    <div class="bg-surface-900 border border-surface-800 rounded-lg p-2.5">
+                        <div class="text-[11px] text-zinc-500 font-medium">Median</div>
+                        <div id="statMedian" class="text-base font-bold text-sky-400 mt-0.5">--</div>
+                    </div>
+                </div>
+
+                <!-- Avg Mileage Row -->
+                <div id="avgMileageRow" class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-900 border border-surface-800">
+                    <span class="text-xs font-medium text-zinc-400">Avg Comp Mileage</span>
+                    <span id="statAvgMileage" class="text-sm font-bold text-zinc-200">--</span>
+                </div>
+
+                <!-- Target Offer Range Highlight -->
+                <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/35 p-3.5 text-center">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                        Suggested Target Offer (10%–15% Below Median)
+                    </div>
+                    <div id="statOfferRange" class="text-2xl font-extrabold text-white tracking-tight mt-1">
+                        Enter 2+ prices
+                    </div>
+                    <div class="text-[11px] text-emerald-300/75 mt-1">
+                        Cash / quick-close private-party leverage
+                    </div>
+                </div>
+
+                <!-- Copy Comps Summary CTA -->
+                <button id="btnCopySummary" type="button"
+                    class="w-full h-14 mt-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="copyBtnText">Copy Comps Summary</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-emerald-500 text-zinc-950 font-bold text-sm shadow-2xl items-center gap-2 whitespace-nowrap">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+        <span id="toastMsg">Copied to clipboard!</span>
+    </div>
+
+    <script>
+        /**
+         * AutoComps — Mobile Automotive Consulting Tool
+         * Self-contained client-side logic with localStorage persistence.
+         */
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'autocomps_field_tool_v1';
+            const NUM_COMP_ROWS = 6;
+
+            // DOM Elements — Vehicle & Location
+            const inputYear    = document.getElementById('inputYear');
+            const inputMake    = document.getElementById('inputMake');
+            const inputModel   = document.getElementById('inputModel');
+            const inputTrim    = document.getElementById('inputTrim');
+            const inputMileage = document.getElementById('inputMileage');
+            const inputZip     = document.getElementById('inputZip');
+            const inputRadius  = document.getElementById('inputRadius');
+            const saveIndicator = document.getElementById('saveIndicator');
+
+            // DOM Elements — Search Links
+            const searchStatusBadge = document.getElementById('searchStatusBadge');
+            const linkFB      = document.getElementById('linkFB');
+            const linkCL      = document.getElementById('linkCL');
+            const linkAT      = document.getElementById('linkAT');
+            const linkCars    = document.getElementById('linkCars');
+            const linkKBB     = document.getElementById('linkKBB');
+            const linkEdmunds = document.getElementById('linkEdmunds');
+            const allSearchBtns = document.querySelectorAll('[data-search-btn]');
+
+            // DOM Elements — Comps Calculator
+            const compsRowsContainer = document.getElementById('compsRowsContainer');
+            const compCountBadge     = document.getElementById('compCountBadge');
+            const statLow            = document.getElementById('statLow');
+            const statHigh           = document.getElementById('statHigh');
+            const statAvg            = document.getElementById('statAvg');
+            const statMedian         = document.getElementById('statMedian');
+            const statAvgMileage     = document.getElementById('statAvgMileage');
+            const statOfferRange     = document.getElementById('statOfferRange');
+
+            // Buttons & Toast
+            const btnResetAll    = document.getElementById('btnResetAll');
+            const btnClearComps  = document.getElementById('btnClearComps');
+            const btnCopySummary = document.getElementById('btnCopySummary');
+            const copyBtnText    = document.getElementById('copyBtnText');
+            const toast          = document.getElementById('toast');
+            const toastMsg       = document.getElementById('toastMsg');
+
+            // Store calculated state for summary copying
+            let latestStats = null;
+            let toastTimer = null;
+
+            // Format helpers
+            const fmtUSD = (num) => {
+                if (typeof num !== 'number' || !isFinite(num)) return '--';
+                return '$' + Math.round(num).toLocaleString('en-US');
+            };
+            const fmtNum = (num) => {
+                if (typeof num !== 'number' || !isFinite(num)) return '--';
+                return Math.round(num).toLocaleString('en-US');
+            };
+            const slugify = (str) => str.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+            /**
+             * Build the 6 compact comp rows in the DOM
+             */
+            function buildCompRows() {
+                compsRowsContainer.innerHTML = '';
+                for (let i = 0; i < NUM_COMP_ROWS; i++) {
+                    const row = document.createElement('div');
+                    row.className = 'grid grid-cols-12 gap-2 items-center';
+                    row.innerHTML = `
+                        <div class="col-span-1 text-xs font-bold text-zinc-500 text-center">${i + 1}</div>
+                        <div class="col-span-6 relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-sm">$</span>
+                            <input type="text" inputmode="decimal" data-comp-price="${i}" placeholder="Asking price"
+                                class="field-input comp-input w-full h-11 pl-7 pr-2.5 rounded-xl bg-surface-950 border border-surface-700 text-white placeholder-zinc-600 text-sm font-semibold">
+                        </div>
+                        <div class="col-span-5 relative">
+                            <input type="text" inputmode="numeric" data-comp-miles="${i}" placeholder="Miles"
+                                class="field-input comp-input w-full h-11 px-3 pr-8 rounded-xl bg-surface-950 border border-surface-700 text-zinc-200 placeholder-zinc-600 text-sm font-medium">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-600 text-[11px] font-semibold">mi</span>
+                        </div>
+                    `;
+                    compsRowsContainer.appendChild(row);
+                }
+            }
+
+            /**
+             * Parse numeric string cleanly (handles pasted "$18,500" or "85,000")
+             */
+            function parseCleanNumber(val) {
+                if (!val) return NaN;
+                const cleaned = String(val).replace(/[^0-9.]/g, '');
+                if (!cleaned) return NaN;
+                const num = parseFloat(cleaned);
+                return isFinite(num) && num >= 0 ? num : NaN;
+            }
+
+            /**
+             * Gather current state from inputs
+             */
+            function getState() {
+                const comps = [];
+                for (let i = 0; i < NUM_COMP_ROWS; i++) {
+                    const pEl = document.querySelector(`[data-comp-price="${i}"]`);
+                    const mEl = document.querySelector(`[data-comp-miles="${i}"]`);
+                    comps.push({
+                        price: pEl ? pEl.value.trim() : '',
+                        miles: mEl ? mEl.value.trim() : ''
+                    });
+                }
+                return {
+                    year: inputYear.value.trim(),
+                    make: inputMake.value.trim(),
+                    model: inputModel.value.trim(),
+                    trim: inputTrim.value.trim(),
+                    mileage: inputMileage.value.trim(),
+                    zip: inputZip.value.trim().replace(/\D/g, '').slice(0, 5),
+                    radius: inputRadius.value,
+                    comps
+                };
+            }
+
+            /**
+             * Save state to localStorage
+             */
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(getState()));
+                    saveIndicator.textContent = 'Saved';
+                    saveIndicator.classList.remove('text-zinc-500');
+                    saveIndicator.classList.add('text-emerald-400');
+                    setTimeout(() => {
+                        saveIndicator.classList.remove('text-emerald-400');
+                        saveIndicator.classList.add('text-zinc-500');
+                    }, 900);
+                } catch (err) {
+                    console.warn('localStorage unavailable:', err);
+                }
+            }
+
+            /**
+             * Load state from localStorage
+             */
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const data = JSON.parse(raw);
+                    if (data.year) inputYear.value = data.year;
+                    if (data.make) inputMake.value = data.make;
+                    if (data.model) inputModel.value = data.model;
+                    if (data.trim) inputTrim.value = data.trim;
+                    if (data.mileage) inputMileage.value = data.mileage;
+                    if (data.zip) inputZip.value = data.zip;
+                    if (data.radius) inputRadius.value = data.radius;
+                    if (Array.isArray(data.comps)) {
+                        data.comps.forEach((c, idx) => {
+                            if (idx >= NUM_COMP_ROWS) return;
+                            const pEl = document.querySelector(`[data-comp-price="${idx}"]`);
+                            const mEl = document.querySelector(`[data-comp-miles="${idx}"]`);
+                            if (pEl && c.price) pEl.value = c.price;
+                            if (mEl && c.miles) mEl.value = c.miles;
+                        });
+                    }
+                } catch (err) {
+                    console.warn('Failed to restore state:', err);
+                }
+            }
+
+            /**
+             * Update One-Click Private-Party Search Links
+             */
+            function updateSearchLinks() {
+                const s = getState();
+                const isReady = s.year.length === 4 && s.make.length > 0 && s.model.length > 0 && s.zip.length === 5;
+
+                // Update status badge
+                if (isReady) {
+                    searchStatusBadge.textContent = 'Ready to Search';
+                    searchStatusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                } else {
+                    searchStatusBadge.textContent = 'Enter Year/Make/Model/ZIP';
+                    searchStatusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                }
+
+                // Toggle visual disabled state on buttons
+                allSearchBtns.forEach((btn) => {
+                    if (isReady) {
+                        btn.classList.remove('opacity-45', 'pointer-events-none');
+                        btn.classList.add('hover:border-emerald-500/60', 'hover:bg-surface-800');
+                    } else {
+                        btn.classList.add('opacity-45', 'pointer-events-none');
+                        btn.classList.remove('hover:border-emerald-500/60', 'hover:bg-surface-800');
+                    }
+                });
+
+                if (!isReady) return;
+
+                const queryParts = [s.year, s.make, s.model];
+                if (s.trim) queryParts.push(s.trim);
+                const fullQuery = queryParts.join(' ');
+                const encQuery = encodeURIComponent(fullQuery);
+                const encYear = encodeURIComponent(s.year);
+                const radius = encodeURIComponent(s.radius);
+                const zip = encodeURIComponent(s.zip);
+
+                const makeSlug = slugify(s.make);
+                const modelSlug = slugify(s.model);
+                const makeCode = s.make.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+                const modelCode = s.model.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+                // 1. Facebook Marketplace (vehicles category)
+                let fbUrl = `https://www.facebook.com/marketplace/category/vehicles?query=${encQuery}&exact=false`;
+                if (s.mileage) {
+                    const maxMi = Math.round(parseCleanNumber(s.mileage) * 1.25);
+                    if (isFinite(maxMi) && maxMi > 0) fbUrl += `&maxMileage=${maxMi}`;
+                }
+                linkFB.href = fbUrl;
+
+                // 2. Craigslist (by-owner cars & trucks - cto)
+                linkCL.href = `https://geo.craigslist.org/iso/us?search_type=cto&query=${encQuery}&postal=${zip}&search_distance=${radius}`;
+
+                // 3. AutoTrader (private seller filter)
+                linkAT.href = `https://www.autotrader.com/cars-for-sale/all-cars/${makeSlug}/${modelSlug}/${zip}?listingTypes=PRIVATE&searchRadius=${radius}&startYear=${encYear}&endYear=${encYear}&keywordPhrases=${encodeURIComponent(s.trim || '')}`;
+
+                // 4. Cars.com (private seller filter)
+                linkCars.href = `https://www.cars.com/shopping/results/?keyword=${encQuery}&maximum_distance=${radius}&seller_type[]=private_seller&stock_type=used&year_min=${encYear}&year_max=${encYear}&zip=${zip}`;
+
+                // 5. KBB Value Lookup
+                linkKBB.href = `https://www.kbb.com/${makeSlug}/${modelSlug}/${encYear}/`;
+
+                // 6. Edmunds Value Lookup
+                linkEdmunds.href = `https://www.edmunds.com/${makeSlug}/${modelSlug}/${encYear}/appraisal-value/`;
+            }
+
+            /**
+             * Calculate comps statistics in real time
+             */
+            function calculateComps() {
+                const s = getState();
+                const prices = [];
+                const mileages = [];
+
+                s.comps.forEach((c) => {
+                    const p = parseCleanNumber(c.price);
+                    const m = parseCleanNumber(c.miles);
+                    if (!isNaN(p) && p > 0) prices.push(p);
+                    if (!isNaN(m) && m >= 0 && c.miles.trim() !== '') mileages.push(m);
+                });
+
+                const count = prices.length;
+                compCountBadge.textContent = `${count} Comp${count === 1 ? '' : 's'}`;
+
+                if (count === 0) {
+                    statLow.textContent = '--';
+                    statHigh.textContent = '--';
+                    statAvg.textContent = '--';
+                    statMedian.textContent = '--';
+                    statAvgMileage.textContent = mileages.length > 0
+                        ? `${fmtNum(mileages.reduce((a, b) => a + b, 0) / mileages.length)} mi`
+                        : '--';
+                    statOfferRange.textContent = 'Enter 2+ prices';
+                    latestStats = null;
+                    return;
+                }
+
+                prices.sort((a, b) => a - b);
+                const low = prices[0];
+                const high = prices[count - 1];
+                const avg = prices.reduce((a, b) => a + b, 0) / count;
+
+                // Median
+                const mid = Math.floor(count / 2);
+                const median = (count % 2 !== 0)
+                    ? prices[mid]
+                    : (prices[mid - 1] + prices[mid]) / 2;
+
+                // Avg Mileage
+                const avgMiles = mileages.length > 0
+                    ? mileages.reduce((a, b) => a + b, 0) / mileages.length
+                    : null;
+
+                // Suggested target offer range: 15% below median to 10% below median
+                const offerLow = Math.round((median * 0.85) / 50) * 50;
+                const offerHigh = Math.round((median * 0.90) / 50) * 50;
+
+                statLow.textContent = fmtUSD(low);
+                statHigh.textContent = fmtUSD(high);
+                statAvg.textContent = fmtUSD(avg);
+                statMedian.textContent = fmtUSD(median);
+                statAvgMileage.textContent = avgMiles !== null ? `${fmtNum(avgMiles)} mi` : '--';
+
+                if (count >= 2) {
+                    statOfferRange.textContent = `${fmtUSD(offerLow)} – ${fmtUSD(offerHigh)}`;
+                } else {
+                    statOfferRange.textContent = 'Add 1+ more price';
+                }
+
+                latestStats = {
+                    count,
+                    low,
+                    high,
+                    avg,
+                    median,
+                    avgMiles,
+                    offerLow,
+                    offerHigh
+                };
+            }
+
+            /**
+             * Show brief feedback toast
+             */
+            function showToast(message) {
+                toastMsg.textContent = message;
+                toast.classList.remove('hidden');
+                toast.classList.add('flex', 'toast-show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('flex', 'toast-show');
+                }, 2400);
+            }
+
+            /**
+             * Copy client-ready summary to clipboard (iframe-safe fallback)
+             */
+            function copySummary() {
+                if (!latestStats || latestStats.count < 1) {
+                    showToast('Enter at least 1 asking price first');
+                    return;
+                }
+                const s = getState();
+                const vehicleTitle = [s.year, s.make, s.model, s.trim].filter(Boolean).join(' ') || 'Vehicle';
+                const targetMilesStr = s.mileage ? ` | Target: ${fmtNum(parseCleanNumber(s.mileage))} mi` : '';
+                const locationStr = s.zip ? `ZIP ${s.zip} (${s.radius} mi radius)` : 'Local Area';
+
+                const lines = [
+                    `📊 ${vehicleTitle.toUpperCase()} — MARKET COMPS`,
+                    `${locationStr}${targetMilesStr}`,
+                    `Active Comps Analyzed: ${latestStats.count}`,
+                    `• Low: ${fmtUSD(latestStats.low)}`,
+                    `• High: ${fmtUSD(latestStats.high)}`,
+                    `• Average: ${fmtUSD(latestStats.avg)}`,
+                    `• Median: ${fmtUSD(latestStats.median)}`,
+                ];
+
+                if (latestStats.avgMiles !== null) {
+                    lines.push(`• Avg Comp Mileage: ${fmtNum(latestStats.avgMiles)} mi`);
+                }
+
+                if (latestStats.count >= 2) {
+                    lines.push(`🎯 Target Private-Party Offer (10–15% off median): ${fmtUSD(latestStats.offerLow)} – ${fmtUSD(latestStats.offerHigh)}`);
+                }
+
+                const text = lines.join('\n');
+
+                // Use execCommand('copy') for universal iFrame/mobile compatibility
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+
+                let copied = false;
+                try {
+                    copied = document.execCommand('copy');
+                } catch (e) {
+                    copied = false;
+                }
+                document.body.removeChild(textarea);
+
+                if (copied) {
+                    copyBtnText.textContent = 'Copied!';
+                    showToast('Comps summary copied!');
+                    setTimeout(() => {
+                        copyBtnText.textContent = 'Copy Comps Summary';
+                    }, 2000);
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        copyBtnText.textContent = 'Copied!';
+                        showToast('Comps summary copied!');
+                        setTimeout(() => {
+                            copyBtnText.textContent = 'Copy Comps Summary';
+                        }, 2000);
+                    }).catch(() => {
+                        showToast('Unable to copy automatically');
+                    });
+                } else {
+                    showToast('Unable to copy automatically');
+                }
+            }
+
+            /**
+             * Wire up all event listeners
+             */
+            function initEvents() {
+                // Vehicle & location inputs
+                [inputYear, inputMake, inputModel, inputTrim, inputMileage, inputZip, inputRadius].forEach((el) => {
+                    el.addEventListener('input', () => {
+                        if (el === inputZip) {
+                            inputZip.value = inputZip.value.replace(/\D/g, '').slice(0, 5);
+                        }
+                        updateSearchLinks();
+                        saveState();
+                    });
+                    el.addEventListener('change', () => {
+                        updateSearchLinks();
+                        saveState();
+                    });
+                });
+
+                // Comps inputs (delegated)
+                compsRowsContainer.addEventListener('input', (e) => {
+                    if (e.target.classList.contains('comp-input')) {
+                        calculateComps();
+                        saveState();
+                    }
+                });
+
+                // Clear Comps button
+                btnClearComps.addEventListener('click', () => {
+                    document.querySelectorAll('.comp-input').forEach((el) => { el.value = ''; });
+                    calculateComps();
+                    saveState();
+                    showToast('Comps cleared');
+                });
+
+                // Full Reset button
+                btnResetAll.addEventListener('click', () => {
+                    inputYear.value = '';
+                    inputMake.value = '';
+                    inputModel.value = '';
+                    inputTrim.value = '';
+                    inputMileage.value = '';
+                    inputZip.value = '';
+                    inputRadius.value = '50';
+                    document.querySelectorAll('.comp-input').forEach((el) => { el.value = ''; });
+                    updateSearchLinks();
+                    calculateComps();
+                    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                    showToast('All fields reset');
+                });
+
+                // Copy summary button
+                btnCopySummary.addEventListener('click', copySummary);
+            }
+
+            // Initialize app
+            buildCompRows();
+            loadState();
+            updateSearchLinks();
+            calculateComps();
+            initEvents();
+        })();
+    </script>
+</body>
+</html>

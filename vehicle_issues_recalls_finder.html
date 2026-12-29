@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- iPhone Chrome Safe-Area Viewport & Auto-Zoom Prevention -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Issues & Recalls">
+    <meta name="theme-color" content="#0b0f14">
+    <title>Issues &amp; Recalls — Field Lookup</title>
+    <style>
+        /* =================================================================
+           DESIGN TOKENS — High-Contrast Dark Outdoor Palette (#0b0f14 base)
+           ================================================================= */
+        :root {
+            --bg-base: #0b0f14;
+            --bg-card: #121821;
+            --bg-card-alt: #18202c;
+            --bg-input: #0e141c;
+            --border: #243041;
+            --border-strong: #324258;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.16);
+            --accent-green: #10b981;
+            --accent-green-soft: rgba(16, 185, 129, 0.16);
+            --accent-amber: #f59e0b;
+            --accent-amber-soft: rgba(245, 158, 11, 0.16);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.18);
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* =================================================================
+           RESET & iOS CHROME OPTIMIZATIONS
+           ================================================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.45;
+            width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            /* Reserve space for sticky thumb-zone bottom bar + iPhone home indicator */
+            padding-bottom: calc(96px + var(--safe-bottom));
+        }
+
+        /* Enforce 16px+ font size on all inputs to prevent iOS auto-zoom */
+        input, select, textarea, button {
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+        input, select, textarea {
+            font-size: 16px;
+        }
+
+        /* =================================================================
+           HEADER (Dynamic Island / Notch Safe)
+           ================================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(11, 15, 20, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: max(12px, var(--safe-top)) 16px 12px;
+        }
+        .header-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--accent-amber-soft);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: var(--accent-amber);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+        .brand-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .nhtsa-pill {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: var(--accent-blue-soft);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            white-space: nowrap;
+        }
+
+        /* =================================================================
+           MAIN LAYOUT
+           ================================================================= */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .section-title {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot-blue { background: var(--accent-blue); }
+        .dot-amber { background: var(--accent-amber); }
+        .dot-red { background: var(--accent-red); }
+        .dot-green { background: var(--accent-green); }
+
+        /* =================================================================
+           FORM INPUTS & SEARCH BUTTON
+           ================================================================= */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .field-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-weight: 600;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .field-input::placeholder {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .field-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28);
+        }
+
+        .btn-primary {
+            width: 100%;
+            min-height: 52px;
+            margin-top: 14px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+            transition: transform 0.1s, opacity 0.15s;
+        }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* =================================================================
+           BADGES & STATS STRIP
+           ================================================================= */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .badge-blue { background: var(--accent-blue-soft); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+        .badge-green { background: var(--accent-green-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .badge-amber { background: var(--accent-amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .badge-red { background: var(--accent-red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+        .badge-neutral { background: var(--bg-card-alt); color: var(--text-secondary); border: 1px solid var(--border); }
+
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .stat-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 8px;
+            text-align: center;
+        }
+        .stat-val {
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        .stat-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* =================================================================
+           MOST COMMON MECHANICAL FAILURES SECTION
+           ================================================================= */
+        .mech-card {
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, rgba(18, 24, 33, 1) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+        .mech-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .mech-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .mech-item:last-child { margin-bottom: 0; }
+        .mech-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .mech-rank-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .mech-rank {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--accent-amber-soft);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            font-size: 12px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .mech-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mech-stat {
+            font-size: 12px;
+            font-weight: 800;
+            color: #fcd34d;
+            white-space: nowrap;
+        }
+        .mech-snippets {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mech-snippet-item {
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left: 2.5px solid var(--accent-amber);
+            overflow: hidden;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .mech-snippet-item.open {
+            background: rgba(245, 158, 11, 0.07);
+            border-color: rgba(245, 158, 11, 0.32);
+            border-left-color: var(--accent-amber);
+        }
+        .mech-snippet-trigger {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            font-size: 12.5px;
+            line-height: 1.45;
+            text-align: left;
+            padding: 9px 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            transition: background-color 0.12s ease;
+        }
+        .mech-snippet-trigger:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .mech-snippet-trigger:active {
+            background: rgba(245, 158, 11, 0.12);
+        }
+        .mech-snippet-preview {
+            flex: 1;
+            min-width: 0;
+        }
+        .mech-snippet-item.open .mech-snippet-preview {
+            display: none;
+        }
+        .mech-snippet-open-label {
+            display: none;
+            flex: 1;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #fcd34d;
+        }
+        .mech-snippet-item.open .mech-snippet-open-label {
+            display: block;
+        }
+        .mech-snippet-chevron {
+            width: 15px;
+            height: 15px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            margin-top: 2px;
+            transition: transform 0.2s ease, color 0.15s ease;
+        }
+        .mech-snippet-item.open .mech-snippet-chevron {
+            transform: rotate(180deg);
+            color: #fcd34d;
+        }
+        .mech-snippet-full {
+            display: none;
+            padding: 0 10px 10px;
+            font-size: 12.5px;
+            color: #e2e8f0;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .mech-snippet-item.open .mech-snippet-full {
+            display: block;
+        }
+        .mech-snippet-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 7px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        /* =================================================================
+           FILTER & SORT TOOLBAR
+           ================================================================= */
+        .toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .filter-row {
+            display: flex;
+            gap: 8px;
+        }
+        .sort-btn {
+            min-height: 44px;
+            padding: 0 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sort-btn:active { background: var(--bg-card-alt); }
+
+        /* =================================================================
+           CATEGORY ACCORDION LIST
+           ================================================================= */
+        .comp-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .comp-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        .comp-trigger {
+            width: 100%;
+            min-height: 62px;
+            padding: 12px 14px;
+            background: transparent;
+            border: none;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .comp-trigger:active { background: rgba(255, 255, 255, 0.03); }
+        .comp-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+        .comp-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            flex: 1;
+            min-width: 0;
+        }
+        .comp-stats {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .comp-stats strong { color: var(--text-primary); }
+        .chevron {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .comp-item.open .chevron {
+            transform: rotate(180deg);
+            color: var(--accent-blue);
+        }
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: #1c2635;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+        }
+        .progress-fill.high-freq {
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+        }
+        .severity-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .comp-details {
+            display: none;
+            padding: 0 12px 12px;
+            border-top: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .comp-item.open .comp-details { display: block; }
+        .complaint-card {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            font-size: 13px;
+        }
+        .complaint-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .complaint-text {
+            color: #e2e8f0;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        /* =================================================================
+           SAFETY RECALLS ACCORDION CARDS
+           ================================================================= */
+        .recall-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .recall-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent-amber);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        .recall-item.severe { border-left-color: var(--accent-red); }
+        .recall-trigger {
+            width: 100%;
+            min-height: 58px;
+            padding: 12px 14px;
+            background: transparent;
+            border: none;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .recall-trigger:active { background: rgba(255, 255, 255, 0.03); }
+        .recall-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+        .recall-comp {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+        .recall-campaign {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+        }
+        .recall-body {
+            display: none;
+            padding: 0 14px 14px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: #e2e8f0;
+        }
+        .recall-item.open .recall-body { display: block; }
+        .recall-item.open .chevron {
+            transform: rotate(180deg);
+            color: var(--accent-amber);
+        }
+        .recall-field { margin-top: 10px; }
+        .recall-field-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        /* =================================================================
+           QUICK DEEP LINKS GRID
+           ================================================================= */
+        .links-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .deep-link {
+            min-height: 56px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .deep-link:active {
+            background: var(--bg-card-alt);
+            border-color: var(--accent-blue);
+        }
+        .deep-link-sub {
+            display: block;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        /* =================================================================
+           LOADING SKELETON & STATES
+           ================================================================= */
+        .skeleton-box {
+            height: 56px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(90deg, #121821 25%, #1c2635 50%, #121821 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.2s infinite;
+            margin-bottom: 10px;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .state-box {
+            padding: 18px 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px dashed var(--border-strong);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .state-box.error {
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        /* =================================================================
+           STICKY THUMB-ZONE BOTTOM ACTION BAR
+           ================================================================= */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(11, 15, 20, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border);
+            padding: 10px 16px max(12px, var(--safe-bottom));
+        }
+        .bottom-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 10px;
+        }
+        .btn-reset {
+            min-height: 52px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-reset:active { transform: scale(0.97); }
+        .btn-copy {
+            min-height: 52px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            color: #052e16;
+            font-size: 15px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+        .btn-copy:active { transform: scale(0.97); }
+
+        /* =================================================================
+           TOAST NOTIFICATION
+           ================================================================= */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(86px + var(--safe-bottom));
+            transform: translateX(-50%) translateY(16px);
+            z-index: 60;
+            background: #f8fafc;
+            color: #0b0f14;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Sticky Header -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">Issues &amp; Recalls</div>
+                    <div class="brand-sub">Field Reliability Lookup</div>
+                </div>
+            </div>
+            <span class="nhtsa-pill">Live NHTSA API</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- 1. Vehicle Lookup Inputs -->
+        <section class="card">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-blue"></span>1. Vehicle Lookup</div>
+                <span id="savedIndicator" class="badge badge-neutral">Ready</span>
+            </div>
+
+            <form id="lookupForm" novalidate>
+                <div class="form-grid">
+                    <div>
+                        <label class="field-label" for="inputYear">Year *</label>
+                        <input id="inputYear" class="field-input" type="text" inputmode="numeric" maxlength="4" placeholder="e.g. 2018" required>
+                    </div>
+                    <div>
+                        <label class="field-label" for="inputMake">Make *</label>
+                        <input id="inputMake" class="field-input" type="text" autocomplete="off" autocapitalize="words" placeholder="e.g. Honda" required>
+                    </div>
+                    <div>
+                        <label class="field-label" for="inputModel">Model *</label>
+                        <input id="inputModel" class="field-input" type="text" autocomplete="off" autocapitalize="words" placeholder="e.g. Civic" required>
+                    </div>
+                    <div>
+                        <label class="field-label" for="inputTrim">Trim / Engine (opt.)</label>
+                        <input id="inputTrim" class="field-input" type="text" autocomplete="off" autocapitalize="words" placeholder="e.g. 1.5T EX">
+                    </div>
+                </div>
+
+                <button id="btnSearch" class="btn-primary" type="submit">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <span>Search Issues &amp; Recalls</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Loading Skeleton Container -->
+        <section id="loadingSection" class="card hidden" aria-live="polite">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-blue"></span>Fetching live NHTSA data…</div>
+            </div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box" style="height: 44px; margin-bottom: 0;"></div>
+        </section>
+
+        <!-- Overview Stats Strip -->
+        <section id="overviewSection" class="stats-strip hidden">
+            <div class="stat-box">
+                <div id="statComplaints" class="stat-val" style="color: #60a5fa;">0</div>
+                <div class="stat-lbl">Complaints</div>
+            </div>
+            <div class="stat-box">
+                <div id="statRecalls" class="stat-val" style="color: #f59e0b;">0</div>
+                <div class="stat-lbl">Recalls</div>
+            </div>
+            <div class="stat-box">
+                <div id="statSevere" class="stat-val" style="color: #ef4444;">0</div>
+                <div class="stat-lbl">Crash/Fire</div>
+            </div>
+        </section>
+
+        <!-- 2. Dedicated "Most Common Mechanical Failures" Section -->
+        <section id="mechanicalSection" class="card mech-card hidden">
+            <div class="section-header" style="margin-bottom: 8px;">
+                <div class="section-title" style="color: #fcd34d;">
+                    <span class="dot dot-amber"></span>Most Common Mechanical Failures
+                </div>
+                <span id="mechCountBadge" class="badge badge-amber">Top 5</span>
+            </div>
+            <p class="mech-subtitle">
+                Filtered to hard-part systems only (Engine, Transmission, Brakes, Steering/Suspension, Fuel, Wheels/Tires). Infotainment, trim &amp; software excluded.
+            </p>
+            <div id="mechanicalList"></div>
+        </section>
+
+        <!-- 3. Simplified 12-Category Breakdown -->
+        <section id="failuresSection" class="card hidden">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-blue"></span>All Failure Categories</div>
+                <span id="systemsCountBadge" class="badge badge-blue">0 Categories</span>
+            </div>
+
+            <div class="toolbar">
+                <div class="filter-row">
+                    <input id="issueFilterInput" class="field-input" type="search" placeholder="Filter categories or keywords…" style="height: 44px;">
+                    <button id="btnSortToggle" type="button" class="sort-btn">Sort: Count ↓</button>
+                </div>
+            </div>
+
+            <div id="componentsList" class="comp-list"></div>
+        </section>
+
+        <!-- 4. Safety Recalls List -->
+        <section id="recallsSection" class="card hidden">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-red"></span>Safety Recalls</div>
+                <span id="recallsBadge" class="badge badge-amber">0 Recalls</span>
+            </div>
+            <div id="recallsList" class="recall-list"></div>
+        </section>
+
+        <!-- 5. One-Click Quick Deep Links -->
+        <section id="linksSection" class="card">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-green"></span>Quick Cross-Check Links</div>
+                <span id="linksStatusBadge" class="badge badge-neutral">Enter Vehicle</span>
+            </div>
+            <div class="links-grid">
+                <a id="linkNHTSA" class="deep-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <div>
+                        NHTSA Vehicle
+                        <span class="deep-link-sub">Official safety page</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+                <a id="linkCarComplaints" class="deep-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <div>
+                        CarComplaints
+                        <span class="deep-link-sub">Owner failure trends</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+                <a id="linkRepairPal" class="deep-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <div>
+                        RepairPal
+                        <span class="deep-link-sub">Reliability &amp; costs</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+                <a id="linkGoogle" class="deep-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <div>
+                        Buyer Guide
+                        <span class="deep-link-sub">Google common issues</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Sticky Thumb-Zone Bottom Action Bar -->
+    <div class="bottom-bar">
+        <div class="bottom-inner">
+            <button id="btnReset" class="btn-reset" type="button">Clear / Reset</button>
+            <button id="btnCopySummary" class="btn-copy" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span id="copyBtnLabel">Copy Summary</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Confirmation -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'issues_recalls_field_tool_v2';
+            const SEVERE_REGEX = /\b(fire|crash|rollaway|roll away|brake|brakes|airbag|air bag|steering|stall|stalling|injury|death)\b/i;
+
+            // Exact 6 mechanical/hard-part categories for the dedicated section
+            const MECHANICAL_CATEGORIES = new Set([
+                'Engine & Cooling',
+                'Transmission & Drivetrain',
+                'Brakes',
+                'Steering & Suspension',
+                'Fuel System',
+                'Wheels & Tires'
+            ]);
+
+            /**
+             * Normalize any raw NHTSA component string into one of 12 crisp,
+             * non-overlapping top-level categories.
+             */
+            function normalizeCategory(rawComponent) {
+                const c = String(rawComponent || '').toUpperCase();
+
+                if (/ENGINE|COOLING|EXHAUST|EMISSION|TURBO|SUPERCHARGER|TIMING|RADIATOR|OIL/.test(c)) {
+                    return 'Engine & Cooling';
+                }
+                if (/POWER TRAIN|POWERTRAIN|TRANSMISSION|DRIVELINE|DRIVETRAIN|AXLE|DIFFERENTIAL|CLUTCH|TRANSFER CASE/.test(c)) {
+                    return 'Transmission & Drivetrain';
+                }
+                if (/BRAKE|PARKING BRAKE|HYDRAULIC|ABS|ANTI-LOCK/.test(c)) {
+                    return 'Brakes';
+                }
+                if (/STEERING|SUSPENSION|SHOCK|STRUT|BALL JOINT|CONTROL ARM|ALIGNMENT/.test(c)) {
+                    return 'Steering & Suspension';
+                }
+                if (/FUEL|PROPULSION|EVAP|GAS|TANK|INJECTOR/.test(c)) {
+                    return 'Fuel System';
+                }
+                if (/WHEEL|TIRE|RIM|HUB/.test(c)) {
+                    return 'Wheels & Tires';
+                }
+                if (/AIR BAG|AIRBAG|SEAT BELT|SEATBELT|RESTRAINT|CHILD SEAT|LATCH/.test(c)) {
+                    return 'Airbags & Safety Restraints';
+                }
+                if (/FORWARD COLLISION|LANE DEPARTURE|BLIND SPOT|BACK OVER|CRUISE CONTROL|SPEED CONTROL|ADAS|CAMERA|RADAR|SENSOR|ELECTRONIC STABILITY|TRACTION CONTROL/.test(c)) {
+                    return 'ADAS & Sensors';
+                }
+                if (/ELECTRICAL|BATTERY|ALTERNATOR|STARTER|WIRING|LIGHTING|HEADLIGHT|TAIL LIGHT|FUSE|IGNITION SWITCH|INFOTAINMENT|AUDIO/.test(c)) {
+                    return 'Electrical & Battery';
+                }
+                if (/HVAC|AIR CONDITION|HEATER|CLIMATE|DEFROST|BLOWER|A\/C/.test(c)) {
+                    return 'HVAC & Climate';
+                }
+                if (/STRUCTURE|BODY|DOOR|HOOD|TRUNK|LATCH|LOCK|WINDOW|WINDSHIELD|GLASS|WIPER|EXTERIOR|BUMPER|FRAME|SUNROOF|SEAT(?!\s*BELT)|INTERIOR|PAINT/.test(c)) {
+                    return 'Body, Doors & Exterior';
+                }
+                return 'Other / Miscellaneous';
+            }
+
+            // DOM refs
+            const form = document.getElementById('lookupForm');
+            const inputYear = document.getElementById('inputYear');
+            const inputMake = document.getElementById('inputMake');
+            const inputModel = document.getElementById('inputModel');
+            const inputTrim = document.getElementById('inputTrim');
+            const btnSearch = document.getElementById('btnSearch');
+            const savedIndicator = document.getElementById('savedIndicator');
+
+            const loadingSection = document.getElementById('loadingSection');
+            const overviewSection = document.getElementById('overviewSection');
+            const mechanicalSection = document.getElementById('mechanicalSection');
+            const failuresSection = document.getElementById('failuresSection');
+            const recallsSection = document.getElementById('recallsSection');
+
+            const statComplaints = document.getElementById('statComplaints');
+            const statRecalls = document.getElementById('statRecalls');
+            const statSevere = document.getElementById('statSevere');
+
+            const mechCountBadge = document.getElementById('mechCountBadge');
+            const mechanicalList = document.getElementById('mechanicalList');
+
+            const systemsCountBadge = document.getElementById('systemsCountBadge');
+            const issueFilterInput = document.getElementById('issueFilterInput');
+            const btnSortToggle = document.getElementById('btnSortToggle');
+            const componentsList = document.getElementById('componentsList');
+
+            const recallsBadge = document.getElementById('recallsBadge');
+            const recallsList = document.getElementById('recallsList');
+
+            const linksStatusBadge = document.getElementById('linksStatusBadge');
+            const linkNHTSA = document.getElementById('linkNHTSA');
+            const linkCarComplaints = document.getElementById('linkCarComplaints');
+            const linkRepairPal = document.getElementById('linkRepairPal');
+            const linkGoogle = document.getElementById('linkGoogle');
+
+            const btnReset = document.getElementById('btnReset');
+            const btnCopySummary = document.getElementById('btnCopySummary');
+            const copyBtnLabel = document.getElementById('copyBtnLabel');
+            const toast = document.getElementById('toast');
+
+            // App state
+            let currentVehicle = null;
+            let rawComplaints = [];
+            let rawRecalls = [];
+            let aggregatedSystems = [];
+            let topMechanicalList = [];
+            let sortMode = 'count';
+            let toastTimer = null;
+
+            function escapeHTML(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function slugify(str) {
+                return String(str || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            }
+
+            function trimSnippet(text, maxLen = 145) {
+                const clean = String(text || '').replace(/\s+/g, ' ').trim();
+                if (!clean) return '';
+                if (clean.length <= maxLen) return clean;
+                return clean.slice(0, maxLen).replace(/\s+\S*$/, '') + '…';
+            }
+
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+            }
+
+            function saveVehicle() {
+                try {
+                    const data = {
+                        year: inputYear.value.trim(),
+                        make: inputMake.value.trim(),
+                        model: inputModel.value.trim(),
+                        trim: inputTrim.value.trim()
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                    savedIndicator.textContent = 'Saved';
+                    savedIndicator.className = 'badge badge-green';
+                    setTimeout(() => {
+                        savedIndicator.textContent = 'Ready';
+                        savedIndicator.className = 'badge badge-neutral';
+                    }, 1000);
+                } catch (e) {}
+            }
+
+            function loadVehicle() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const d = JSON.parse(raw);
+                    if (d.year) inputYear.value = d.year;
+                    if (d.make) inputMake.value = d.make;
+                    if (d.model) inputModel.value = d.model;
+                    if (d.trim) inputTrim.value = d.trim;
+                } catch (e) {}
+            }
+
+            function updateDeepLinks() {
+                const year = inputYear.value.trim().replace(/\D/g, '').slice(0, 4);
+                const make = inputMake.value.trim();
+                const model = inputModel.value.trim();
+                const trim = inputTrim.value.trim();
+                const ready = year.length === 4 && make.length > 0 && model.length > 0;
+
+                [linkNHTSA, linkCarComplaints, linkRepairPal, linkGoogle].forEach(el => {
+                    el.style.opacity = ready ? '1' : '0.45';
+                    el.style.pointerEvents = ready ? 'auto' : 'none';
+                });
+
+                if (ready) {
+                    linksStatusBadge.textContent = 'Links Ready';
+                    linksStatusBadge.className = 'badge badge-green';
+                    const makeSlug = slugify(make);
+                    const modelSlug = slugify(model);
+                    const fullQ = [year, make, model, trim].filter(Boolean).join(' ');
+
+                    linkNHTSA.href = `https://www.nhtsa.gov/vehicle/${encodeURIComponent(year)}/${encodeURIComponent(make.toUpperCase())}/${encodeURIComponent(model.toUpperCase())}`;
+                    linkCarComplaints.href = `https://www.carcomplaints.com/${makeSlug}/${modelSlug}/${encodeURIComponent(year)}/`;
+                    linkRepairPal.href = `https://repairpal.com/${makeSlug}-${modelSlug}-${encodeURIComponent(year)}`;
+                    linkGoogle.href = `https://www.google.com/search?q=${encodeURIComponent(fullQ + ' common problems buyer guide')}`;
+                } else {
+                    linksStatusBadge.textContent = 'Enter Vehicle';
+                    linksStatusBadge.className = 'badge badge-neutral';
+                }
+            }
+
+            function setLoading(isLoading) {
+                loadingSection.classList.toggle('hidden', !isLoading);
+                btnSearch.disabled = isLoading;
+                if (isLoading) {
+                    btnSearch.innerHTML = `<span class="spinner"></span><span>Searching NHTSA…</span>`;
+                } else {
+                    btnSearch.innerHTML = `
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <span>Search Issues &amp; Recalls</span>`;
+                }
+            }
+
+            /**
+             * Aggregate complaints cleanly into the 12 deduplicated top-level categories.
+             */
+            function aggregateComplaints(complaints) {
+                const map = new Map();
+                complaints.forEach((c) => {
+                    const category = normalizeCategory(c.components);
+
+                    if (!map.has(category)) {
+                        map.set(category, {
+                            name: category,
+                            count: 0,
+                            crashes: 0,
+                            fires: 0,
+                            injuries: 0,
+                            samples: []
+                        });
+                    }
+                    const entry = map.get(category);
+                    entry.count += 1;
+                    if (c.crash) entry.crashes += 1;
+                    if (c.fire) entry.fires += 1;
+                    if (Number(c.numberOfInjuries) > 0) entry.injuries += Number(c.numberOfInjuries);
+                    if (entry.samples.length < 5 && c.summary) {
+                        entry.samples.push(c);
+                    }
+                });
+                return Array.from(map.values());
+            }
+
+            /**
+             * Render dedicated "Most Common Mechanical Failures" section (Top 5)
+             */
+            function renderMechanicalFailures() {
+                const mechSystems = aggregatedSystems
+                    .filter(sys => MECHANICAL_CATEGORIES.has(sys.name))
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 5);
+
+                topMechanicalList = mechSystems;
+
+                const totalMechCount = aggregatedSystems
+                    .filter(sys => MECHANICAL_CATEGORIES.has(sys.name))
+                    .reduce((sum, sys) => sum + sys.count, 0);
+
+                if (mechSystems.length === 0 || totalMechCount === 0) {
+                    mechanicalList.innerHTML = `<div class="state-box">No mechanical/hard-part complaints recorded for this vehicle.</div>`;
+                    mechCountBadge.textContent = '0 Reports';
+                    mechanicalSection.classList.remove('hidden');
+                    return;
+                }
+
+                mechCountBadge.textContent = `${totalMechCount.toLocaleString('en-US')} Mech Reports`;
+
+                mechanicalList.innerHTML = mechSystems.map((sys, idx) => {
+                    const pct = Math.round((sys.count / totalMechCount) * 100);
+                    const sevChips = [];
+                    if (sys.crashes > 0) sevChips.push(`<span class="badge badge-red">Crash: ${sys.crashes}</span>`);
+                    if (sys.fires > 0) sevChips.push(`<span class="badge badge-red">Fire: ${sys.fires}</span>`);
+                    if (sys.injuries > 0) sevChips.push(`<span class="badge badge-amber">Injuries: ${sys.injuries}</span>`);
+
+                    const snippets = sys.samples.slice(0, 2).map(s => {
+                        const txt = trimSnippet(s.summary);
+                        if (!txt) return '';
+
+                        const fullText = String(s.summary || '').trim();
+                        const metaBadges = [];
+
+                        if (s.dateOfIncident) {
+                            metaBadges.push(`<span class="badge badge-neutral">Incident: ${escapeHTML(s.dateOfIncident)}</span>`);
+                        } else if (s.dateComplaintFiled) {
+                            metaBadges.push(`<span class="badge badge-neutral">Filed: ${escapeHTML(s.dateComplaintFiled)}</span>`);
+                        }
+
+                        if (s.mileage !== undefined && s.mileage !== null && String(s.mileage).trim() !== '') {
+                            const miNum = Number(String(s.mileage).replace(/,/g, ''));
+                            const miText = isFinite(miNum) ? `${miNum.toLocaleString('en-US')} mi` : escapeHTML(s.mileage);
+                            metaBadges.push(`<span class="badge badge-blue">${miText}</span>`);
+                        }
+
+                        if (s.components) {
+                            metaBadges.push(`<span class="badge badge-neutral">${escapeHTML(s.components)}</span>`);
+                        }
+
+                        if (s.crash) metaBadges.push('<span class="badge badge-red">Crash</span>');
+                        if (s.fire) metaBadges.push('<span class="badge badge-red">Fire</span>');
+                        if (Number(s.numberOfInjuries) > 0) {
+                            metaBadges.push(`<span class="badge badge-amber">${s.numberOfInjuries} Injury</span>`);
+                        }
+
+                        return `
+                            <div class="mech-snippet-item" data-accordion>
+                                <button type="button" class="mech-snippet-trigger" aria-expanded="false">
+                                    <span class="mech-snippet-preview">“${escapeHTML(txt)}”</span>
+                                    <span class="mech-snippet-open-label">Full NHTSA Complaint Report</span>
+                                    <svg class="mech-snippet-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <polyline points="6 9 12 15 18 9"/>
+                                    </svg>
+                                </button>
+                                <div class="mech-snippet-full">
+                                    ${metaBadges.length ? `<div class="mech-snippet-meta">${metaBadges.join('')}</div>` : ''}
+                                    <div>${escapeHTML(fullText)}</div>
+                                </div>
+                            </div>`;
+                    }).filter(Boolean).join('');
+
+                    return `
+                        <div class="mech-item">
+                            <div class="mech-head">
+                                <div class="mech-rank-wrap">
+                                    <div class="mech-rank">#${idx + 1}</div>
+                                    <div class="mech-name">${escapeHTML(sys.name)}</div>
+                                </div>
+                                <div class="mech-stat">${sys.count} (${pct}%)</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill high-freq" style="width: ${Math.max(5, pct)}%"></div>
+                            </div>
+                            ${sevChips.length ? `<div class="severity-chips" style="margin-top:8px;">${sevChips.join('')}</div>` : ''}
+                            ${snippets ? `<div class="mech-snippets">${snippets}</div>` : ''}
+                        </div>`;
+                }).join('');
+
+                mechanicalSection.classList.remove('hidden');
+            }
+
+            /**
+             * Render full simplified 12-category accordion breakdown
+             */
+            function renderComponents() {
+                const filterQ = issueFilterInput.value.trim().toLowerCase();
+                const total = rawComplaints.length || 1;
+
+                let list = aggregatedSystems.filter(sys => {
+                    if (!filterQ) return true;
+                    if (sys.name.toLowerCase().includes(filterQ)) return true;
+                    return sys.samples.some(s => (s.summary || '').toLowerCase().includes(filterQ));
+                });
+
+                if (sortMode === 'count') {
+                    list.sort((a, b) => b.count - a.count);
+                } else {
+                    list.sort((a, b) => a.name.localeCompare(b.name));
+                }
+
+                systemsCountBadge.textContent = `${list.length} Categor${list.length === 1 ? 'y' : 'ies'}`;
+
+                if (rawComplaints.length === 0) {
+                    componentsList.innerHTML = `<div class="state-box">No consumer complaints recorded in NHTSA for this vehicle.</div>`;
+                    return;
+                }
+                if (list.length === 0) {
+                    componentsList.innerHTML = `<div class="state-box">No categories match "${escapeHTML(filterQ)}".</div>`;
+                    return;
+                }
+
+                componentsList.innerHTML = list.map((sys, idx) => {
+                    const pct = Math.round((sys.count / total) * 100);
+                    const isTop = idx < 3 && sortMode === 'count' && !filterQ;
+                    const sevChips = [];
+                    if (sys.crashes > 0) sevChips.push(`<span class="badge badge-red">Crash: ${sys.crashes}</span>`);
+                    if (sys.fires > 0) sevChips.push(`<span class="badge badge-red">Fire: ${sys.fires}</span>`);
+                    if (sys.injuries > 0) sevChips.push(`<span class="badge badge-amber">Injuries: ${sys.injuries}</span>`);
+
+                    const samplesHTML = sys.samples.map(s => {
+                        const date = s.dateOfIncident ? escapeHTML(s.dateOfIncident) : 'Date N/A';
+                        const flags = [];
+                        if (s.crash) flags.push('<span class="badge badge-red">Crash</span>');
+                        if (s.fire) flags.push('<span class="badge badge-red">Fire</span>');
+                        if (Number(s.numberOfInjuries) > 0) flags.push(`<span class="badge badge-amber">${s.numberOfInjuries} Injury</span>`);
+                        return `
+                            <div class="complaint-card">
+                                <div class="complaint-meta">
+                                    <span>Incident: ${date}</span>
+                                    ${flags.join('')}
+                                </div>
+                                <div class="complaint-text">${escapeHTML(s.summary || 'No summary provided.')}</div>
+                            </div>`;
+                    }).join('');
+
+                    return `
+                        <div class="comp-item" data-accordion>
+                            <button type="button" class="comp-trigger">
+                                <div class="comp-top">
+                                    <div class="comp-name">${escapeHTML(sys.name)}</div>
+                                    <div class="comp-stats"><strong>${sys.count}</strong> (${pct}%)</div>
+                                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill ${isTop ? 'high-freq' : ''}" style="width: ${Math.max(4, pct)}%"></div>
+                                </div>
+                                ${sevChips.length ? `<div class="severity-chips">${sevChips.join('')}</div>` : ''}
+                            </button>
+                            <div class="comp-details">${samplesHTML}</div>
+                        </div>`;
+                }).join('');
+            }
+
+            /**
+             * Render safety recalls
+             */
+            function renderRecalls() {
+                const count = rawRecalls.length;
+                recallsBadge.textContent = `${count} Recall${count === 1 ? '' : 's'}`;
+                recallsBadge.className = count > 0 ? 'badge badge-red' : 'badge badge-green';
+
+                if (count === 0) {
+                    recallsList.innerHTML = `<div class="state-box">No open safety recalls found in NHTSA for this vehicle.</div>`;
+                    return;
+                }
+
+                recallsList.innerHTML = rawRecalls.map(r => {
+                    const textBlob = `${r.Component || ''} ${r.Summary || ''} ${r.Consequence || ''}`;
+                    const isSevere = SEVERE_REGEX.test(textBlob);
+                    const date = r.ReportReceivedDate ? escapeHTML(r.ReportReceivedDate) : 'Date N/A';
+
+                    return `
+                        <div class="recall-item ${isSevere ? 'severe' : ''}" data-accordion>
+                            <button type="button" class="recall-trigger">
+                                <div class="recall-head">
+                                    <div class="recall-comp">${escapeHTML(r.Component || 'Safety Recall')}</div>
+                                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                                </div>
+                                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                                    <span class="recall-campaign">${escapeHTML(r.NHTSACampaignNumber || 'Campaign N/A')}</span>
+                                    <span class="badge badge-neutral">${date}</span>
+                                    ${isSevere ? '<span class="badge badge-red">High Severity</span>' : ''}
+                                </div>
+                            </button>
+                            <div class="recall-body">
+                                <div class="recall-field">
+                                    <div class="recall-field-label">Summary</div>
+                                    <div>${escapeHTML(r.Summary || 'N/A')}</div>
+                                </div>
+                                <div class="recall-field">
+                                    <div class="recall-field-label">Consequence</div>
+                                    <div>${escapeHTML(r.Consequence || 'N/A')}</div>
+                                </div>
+                                <div class="recall-field">
+                                    <div class="recall-field-label">Remedy</div>
+                                    <div>${escapeHTML(r.Remedy || 'N/A')}</div>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            /**
+             * Fetch live NHTSA recalls & complaints in parallel
+             */
+            async function performSearch(e) {
+                if (e) e.preventDefault();
+                const year = inputYear.value.trim().replace(/\D/g, '').slice(0, 4);
+                const make = inputMake.value.trim();
+                const model = inputModel.value.trim();
+                const trim = inputTrim.value.trim();
+
+                if (year.length !== 4 || !make || !model) {
+                    showToast('Enter Year, Make, and Model');
+                    return;
+                }
+
+                inputYear.value = year;
+                saveVehicle();
+                updateDeepLinks();
+                setLoading(true);
+
+                overviewSection.classList.add('hidden');
+                mechanicalSection.classList.add('hidden');
+                failuresSection.classList.add('hidden');
+                recallsSection.classList.add('hidden');
+
+                currentVehicle = { year, make, model, trim };
+
+                const encMake = encodeURIComponent(make);
+                const encModel = encodeURIComponent(model);
+                const encYear = encodeURIComponent(year);
+
+                const recallsUrl = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encMake}&model=${encModel}&modelYear=${encYear}`;
+                const complaintsUrl = `https://api.nhtsa.gov/complaints/complaintsByVehicle?make=${encMake}&model=${encModel}&modelYear=${encYear}`;
+
+                let recallsError = false;
+                let complaintsError = false;
+
+                const [recallsRes, complaintsRes] = await Promise.allSettled([
+                    fetch(recallsUrl).then(r => { if (!r.ok) throw new Error('Recalls API error'); return r.json(); }),
+                    fetch(complaintsUrl).then(r => { if (!r.ok) throw new Error('Complaints API error'); return r.json(); })
+                ]);
+
+                if (recallsRes.status === 'fulfilled') {
+                    rawRecalls = Array.isArray(recallsRes.value.results) ? recallsRes.value.results : [];
+                } else {
+                    rawRecalls = [];
+                    recallsError = true;
+                }
+
+                if (complaintsRes.status === 'fulfilled') {
+                    rawComplaints = Array.isArray(complaintsRes.value.results) ? complaintsRes.value.results : [];
+                } else {
+                    rawComplaints = [];
+                    complaintsError = true;
+                }
+
+                const severeCount = rawComplaints.filter(c => c.crash || c.fire).length;
+                statComplaints.textContent = complaintsError ? '!' : rawComplaints.length.toLocaleString('en-US');
+                statRecalls.textContent = recallsError ? '!' : rawRecalls.length.toLocaleString('en-US');
+                statSevere.textContent = complaintsError ? '!' : severeCount.toLocaleString('en-US');
+
+                aggregatedSystems = aggregateComplaints(rawComplaints);
+
+                setLoading(false);
+                overviewSection.classList.remove('hidden');
+                failuresSection.classList.remove('hidden');
+                recallsSection.classList.remove('hidden');
+
+                if (complaintsError) {
+                    mechanicalSection.classList.add('hidden');
+                    componentsList.innerHTML = `<div class="state-box error">Unable to load NHTSA complaints right now. Check connection or try again.</div>`;
+                    systemsCountBadge.textContent = 'Error';
+                } else {
+                    renderMechanicalFailures();
+                    renderComponents();
+                }
+
+                if (recallsError) {
+                    recallsBadge.textContent = 'Error';
+                    recallsBadge.className = 'badge badge-red';
+                    recallsList.innerHTML = `<div class="state-box error">Unable to load NHTSA recalls right now. Check connection or try again.</div>`;
+                } else {
+                    renderRecalls();
+                }
+            }
+
+            /**
+             * Copy client-ready summary with mechanical failures & simplified categories
+             */
+            function copyFieldSummary() {
+                if (!currentVehicle) {
+                    showToast('Run a search first');
+                    return;
+                }
+                const title = [currentVehicle.year, currentVehicle.make, currentVehicle.model, currentVehicle.trim].filter(Boolean).join(' ');
+                const lines = [
+                    `🔎 ${title.toUpperCase()} — ISSUES & RECALLS`,
+                    `NHTSA Complaints: ${rawComplaints.length} | Safety Recalls: ${rawRecalls.length}`
+                ];
+
+                if (topMechanicalList.length > 0) {
+                    lines.push('', 'Most Common Mechanical Failures:');
+                    topMechanicalList.forEach((s, i) => {
+                        lines.push(`${i + 1}. ${s.name} (${s.count})`);
+                    });
+                }
+
+                const sortedCats = [...aggregatedSystems].sort((a, b) => b.count - a.count);
+                if (sortedCats.length > 0) {
+                    lines.push('', 'Simplified Failure Categories:');
+                    sortedCats.forEach(s => {
+                        lines.push(`• ${s.name}: ${s.count}`);
+                    });
+                }
+
+                if (rawRecalls.length > 0) {
+                    lines.push('', 'Safety Recall Campaigns:');
+                    rawRecalls.slice(0, 4).forEach(r => {
+                        lines.push(`• ${r.NHTSACampaignNumber || 'N/A'}: ${r.Component || 'Safety Issue'}`);
+                    });
+                }
+
+                const text = lines.join('\n');
+
+                const onSuccess = () => {
+                    copyBtnLabel.textContent = 'Copied ✓';
+                    showToast('Summary copied!');
+                    setTimeout(() => { copyBtnLabel.textContent = 'Copy Summary'; }, 1800);
+                };
+
+                const fallbackCopy = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.top = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    ta.setSelectionRange(0, 99999);
+                    let ok = false;
+                    try { ok = document.execCommand('copy'); } catch (e) {}
+                    document.body.removeChild(ta);
+                    return ok;
+                };
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+                        if (fallbackCopy()) onSuccess();
+                        else showToast('Copy failed');
+                    });
+                } else {
+                    if (fallbackCopy()) onSuccess();
+                    else showToast('Copy failed');
+                }
+            }
+
+            function resetAll() {
+                inputYear.value = '';
+                inputMake.value = '';
+                inputModel.value = '';
+                inputTrim.value = '';
+                issueFilterInput.value = '';
+                currentVehicle = null;
+                rawComplaints = [];
+                rawRecalls = [];
+                aggregatedSystems = [];
+                topMechanicalList = [];
+                overviewSection.classList.add('hidden');
+                mechanicalSection.classList.add('hidden');
+                failuresSection.classList.add('hidden');
+                recallsSection.classList.add('hidden');
+                updateDeepLinks();
+                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                showToast('Cleared');
+            }
+
+            // Events
+            form.addEventListener('submit', performSearch);
+            [inputYear, inputMake, inputModel, inputTrim].forEach(el => {
+                el.addEventListener('input', () => {
+                    if (el === inputYear) inputYear.value = inputYear.value.replace(/\D/g, '').slice(0, 4);
+                    updateDeepLinks();
+                });
+            });
+
+            issueFilterInput.addEventListener('input', renderComponents);
+            btnSortToggle.addEventListener('click', () => {
+                sortMode = sortMode === 'count' ? 'alpha' : 'count';
+                btnSortToggle.textContent = sortMode === 'count' ? 'Sort: Count ↓' : 'Sort: A–Z';
+                renderComponents();
+            });
+
+            document.addEventListener('click', (e) => {
+                const trigger = e.target.closest('.comp-trigger, .recall-trigger, .mech-snippet-trigger');
+                if (!trigger) return;
+                const item = trigger.closest('[data-accordion]');
+                if (item) {
+                    const isOpen = item.classList.toggle('open');
+                    if (trigger.hasAttribute('aria-expanded')) {
+                        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    }
+                }
+            });
+
+            btnReset.addEventListener('click', resetAll);
+            btnCopySummary.addEventListener('click', copyFieldSummary);
+
+            // Init
+            loadVehicle();
+            updateDeepLinks();
+        })();
+    </script>
+</body>
+</html>
