@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Auto Consulting Tools</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --card: #151921;
+      --text: #f3f5f8;
+      --muted: #9aa4b2;
+      --accent: #3b82f6;
+      --border: #262d3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      width: 100%;
+      max-width: 420px;
+      display: grid;
+      gap: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+    p {
+      margin: 0 0 8px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    a {
+      display: block;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    a span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.9rem;
+    }
+    a.primary {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Field Tools</h1>
+    <p>Pick a tool for private-party pricing or pre-inspection research.</p>
+    <a class="primary" href="./comps-mobile.html">
+      Comps Mobile
+      <span>Local asking prices, medians, and offer range</span>
+    </a>
+    <a href="./issues-recalls.html">
+      Issues &amp; Recalls
+      <span>NHTSA recalls, mechanical failures, and complaints</span>
+    </a>
+  </main>
+</body>
+</html>
