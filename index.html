@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Field Tools" />
+  <meta name="theme-color" content="#0b0d10" />
   <title>Auto Consulting Tools</title>
   <style>
     :root {
@@ -11,69 +14,135 @@
       --card: #151921;
       --text: #f3f5f8;
       --muted: #9aa4b2;
-      --accent: #3b82f6;
+      --accent-blue: #3b82f6;
+      --accent-amber: #f59e0b;
+      --accent-green: #10b981;
       --border: #262d3a;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       margin: 0;
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: 24px 18px;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
     main {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       display: grid;
       gap: 14px;
     }
+    header {
+      margin-bottom: 4px;
+    }
     h1 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
     }
     p {
-      margin: 0 0 8px;
+      margin: 6px 0 0;
       color: var(--muted);
+      font-size: 0.95rem;
       line-height: 1.45;
     }
     a {
-      display: block;
-      padding: 18px 20px;
-      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 18px;
+      border-radius: 16px;
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 1.05rem;
+      transition: transform 0.1s ease, border-color 0.15s ease;
     }
-    a span {
+    a:active {
+      transform: scale(0.98);
+    }
+    a .desc {
       display: block;
       margin-top: 4px;
       color: var(--muted);
       font-weight: 400;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      line-height: 1.35;
     }
-    a.primary {
-      border-color: var(--accent);
+    a .arrow {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    a.comps {
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+    a.issues {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    a.shop {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>Field Tools</h1>
-    <p>Pick a tool for private-party pricing or pre-inspection research.</p>
-    <a class="primary" href="./mobile_auto_comps_tool.html">
-      Comps Mobile
-      <span>Local asking prices, medians, and offer range</span>
+    <header>
+      <h1>Field Tools</h1>
+      <p>Mobile automotive consulting suite — pick a tool below.</p>
+    </header>
+
+    <a class="comps" href="./mobile_auto_comps_tool.html">
+      <div>
+        Comps Mobile
+        <span class="desc">Local asking prices, medians, and target offer range</span>
+      </div>
+      <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
     </a>
-    <a href="./vehicle_issues_recalls_finder.html">
-      Issues &amp; Recalls
-      <span>NHTSA recalls, mechanical failures, and complaints</span>
+
+    <a class="issues" href="./vehicle_issues_recalls_finder.html">
+      <div>
+        Issues &amp; Recalls
+        <span class="desc">NHTSA recalls, mechanical failures, complaints, and TSBs</span>
+      </div>
+      <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </a>
+
+    <a class="shop" href="./shop-negotiator.html">
+      <div>
+        Shop Negotiator <span class="tag">New</span>
+        <span class="desc">Quote auditor, area labor benchmarks &amp; counter-scripts</span>
+      </div>
+      <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
     </a>
   </main>
 </body>

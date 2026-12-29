@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- iPhone Chrome Safe-Area Viewport & Auto-Zoom Prevention -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shop Negotiator">
+    <meta name="theme-color" content="#0b0f14">
+    <title>Shop Quote Negotiator — Field Tool</title>
+    <style>
+        /* =================================================================
+           DESIGN TOKENS — High-Contrast Dark Outdoor Palette
+           ================================================================= */
+        :root {
+            --bg-base: #0b0f14;
+            --bg-card: #121821;
+            --bg-card-alt: #18202c;
+            --bg-input: #0e141c;
+            --border: #243041;
+            --border-strong: #324258;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.16);
+            --accent-green: #10b981;
+            --accent-green-soft: rgba(16, 185, 129, 0.16);
+            --accent-amber: #f59e0b;
+            --accent-amber-soft: rgba(245, 158, 11, 0.16);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.18);
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.45;
+            width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            padding-bottom: calc(96px + var(--safe-bottom));
+        }
+
+        input, select, textarea, button {
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+        /* 16px+ prevents iOS auto-zoom on focus */
+        input, select, textarea {
+            font-size: 16px;
+        }
+
+        /* =================================================================
+           HEADER
+           ================================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(11, 15, 20, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: max(12px, var(--safe-top)) 16px 12px;
+        }
+        .header-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--accent-green-soft);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+        .brand-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .pill-badge {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: var(--accent-blue-soft);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            white-space: nowrap;
+        }
+
+        /* =================================================================
+           MAIN LAYOUT & CARDS
+           ================================================================= */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot-blue { background: var(--accent-blue); }
+        .dot-amber { background: var(--accent-amber); }
+        .dot-red { background: var(--accent-red); }
+        .dot-green { background: var(--accent-green); }
+
+        /* =================================================================
+           FORM INPUTS & CHIPS
+           ================================================================= */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .field-input, .field-select {
+            width: 100%;
+            height: 46px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .field-input::placeholder { color: var(--text-muted); font-weight: 500; }
+        .field-input:focus, .field-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .badge-blue { background: var(--accent-blue-soft); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+        .badge-green { background: var(--accent-green-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .badge-amber { background: var(--accent-amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .badge-red { background: var(--accent-red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+        .badge-neutral { background: var(--bg-card-alt); color: var(--text-secondary); border: 1px solid var(--border); }
+
+        /* =================================================================
+           BENCHMARK RATE CARDS
+           ================================================================= */
+        .bench-note {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .bench-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .bench-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 8px;
+            text-align: center;
+        }
+        .bench-tier {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+        }
+        .bench-rate {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-top: 3px;
+        }
+        .bench-markup {
+            font-size: 10px;
+            color: #93c5fd;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .rate-meter {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 11px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .rate-meter-text {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* =================================================================
+           LINE-ITEM QUOTE AUDITOR
+           ================================================================= */
+        .line-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .line-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: var(--radius-md);
+            padding: 12px;
+        }
+        .line-item.priority-urgent { border-left-color: var(--accent-red); }
+        .line-item.priority-soon { border-left-color: var(--accent-amber); }
+        .line-item.priority-optional { border-left-color: var(--accent-blue); }
+        .line-item.priority-upsell { border-left-color: #a855f7; }
+
+        .line-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .line-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+        .line-total {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+        .line-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 7px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .line-flags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .line-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .mini-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: #93c5fd;
+            text-decoration: none;
+        }
+        .btn-remove {
+            min-height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            width: 100%;
+            min-height: 48px;
+            margin-top: 12px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-add:active { transform: scale(0.98); }
+
+        /* =================================================================
+           TOTALS & NEGOTIATION SCRIPTS
+           ================================================================= */
+        .totals-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .total-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+        }
+        .total-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .total-val {
+            font-size: 20px;
+            font-weight: 900;
+            margin-top: 2px;
+        }
+
+        .script-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .script-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-green);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #e2e8f0;
+            line-height: 1.45;
+        }
+        .script-item strong {
+            display: block;
+            color: #6ee7b7;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 2px;
+        }
+
+        /* =================================================================
+           QUICK CROSS-CHECK LINKS
+           ================================================================= */
+        .links-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .deep-link {
+            min-height: 54px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .deep-link-sub {
+            display: block;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        /* =================================================================
+           STICKY BOTTOM BAR & TOAST
+           ================================================================= */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(11, 15, 20, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border);
+            padding: 10px 16px max(12px, var(--safe-bottom));
+        }
+        .bottom-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 10px;
+        }
+        .btn-reset {
+            min-height: 52px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-copy {
+            min-height: 52px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            color: #052e16;
+            font-size: 15px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(86px + var(--safe-bottom));
+            transform: translateX(-50%) translateY(16px);
+            z-index: 60;
+            background: #f8fafc;
+            color: #0b0f14;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .state-box {
+            padding: 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px dashed var(--border-strong);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">Shop Negotiator</div>
+                    <div class="brand-sub">Quote Auditor &amp; Labor Benchmarks</div>
+                </div>
+            </div>
+            <span class="pill-badge">Field Mode</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- 1. Vehicle, Shop & Labor Rate Benchmarks -->
+        <section class="card">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-blue"></span>1. Vehicle &amp; Shop Rate</div>
+                <span id="saveBadge" class="badge badge-neutral">Ready</span>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 10px;">
+                <div>
+                    <label class="field-label" for="inputVehicle">Vehicle (Yr Make Model)</label>
+                    <input id="inputVehicle" class="field-input" type="text" placeholder="e.g. 2018 Honda Civic">
+                </div>
+                <div>
+                    <label class="field-label" for="inputZip">ZIP Code</label>
+                    <input id="inputZip" class="field-input" type="text" inputmode="numeric" maxlength="5" placeholder="30058">
+                </div>
+                <div>
+                    <label class="field-label" for="inputShopType">Shop Type</label>
+                    <select id="inputShopType" class="field-select">
+                        <option value="indep">Independent Shop</option>
+                        <option value="euro">Specialty / Euro Shop</option>
+                        <option value="dealer">Franchise Dealership</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="inputLaborRate">Quoted Labor ($/hr)</label>
+                    <input id="inputLaborRate" class="field-input" type="number" inputmode="decimal" placeholder="145">
+                </div>
+            </div>
+
+            <p class="bench-note">
+                Typical reported labor rates &amp; standard parts markup benchmarks (enter your area's quoted rate above to check fairness):
+            </p>
+            <div class="bench-grid">
+                <div class="bench-box">
+                    <div class="bench-tier">Independent</div>
+                    <div class="bench-rate">$115–$165</div>
+                    <div class="bench-markup">1.5x–2.0x parts</div>
+                </div>
+                <div class="bench-box">
+                    <div class="bench-tier">Specialty/Euro</div>
+                    <div class="bench-rate">$150–$210</div>
+                    <div class="bench-markup">1.8x–2.2x parts</div>
+                </div>
+                <div class="bench-box">
+                    <div class="bench-tier">Dealership</div>
+                    <div class="bench-rate">$175–$260+</div>
+                    <div class="bench-markup">MSRP / List+</div>
+                </div>
+            </div>
+
+            <div id="rateMeter" class="rate-meter">
+                <span id="rateMeterText" class="rate-meter-text">Enter a quoted labor rate to audit</span>
+                <span id="rateMeterBadge" class="badge badge-neutral">--</span>
+            </div>
+        </section>
+
+        <!-- 2. Line-Item Quote Auditor -->
+        <section class="card">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-amber"></span>2. Add Quoted Repair Line</div>
+                <span id="lineCountBadge" class="badge badge-amber">0 Items</span>
+            </div>
+
+            <form id="addLineForm" novalidate>
+                <div style="margin-bottom: 10px;">
+                    <label class="field-label" for="lineDesc">Repair / Part Name *</label>
+                    <input id="lineDesc" class="field-input" type="text" placeholder="e.g. Front brake pads &amp; rotors" required>
+                </div>
+                <div class="form-grid" style="margin-bottom: 10px;">
+                    <div>
+                        <label class="field-label" for="lineTotalQuote">Total Line Price ($) *</label>
+                        <input id="lineTotalQuote" class="field-input" type="number" inputmode="decimal" placeholder="520" required>
+                    </div>
+                    <div>
+                        <label class="field-label" for="linePriority">Priority / Triage</label>
+                        <select id="linePriority" class="field-select">
+                            <option value="urgent">Safety / Urgent</option>
+                            <option value="soon">Soon (30–90 days)</option>
+                            <option value="optional">Maintenance / Optional</option>
+                            <option value="upsell">Questionable Upsell</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="lineHours">Est. Labor Hrs (auto if blank)</label>
+                        <input id="lineHours" class="field-input" type="number" step="0.1" inputmode="decimal" placeholder="Auto">
+                    </div>
+                    <div>
+                        <label class="field-label" for="linePartRef">Retail Part Ref $ (auto if blank)</label>
+                        <input id="linePartRef" class="field-input" type="number" inputmode="decimal" placeholder="Auto">
+                    </div>
+                </div>
+                <button class="btn-add" type="submit">+ Add Line Item to Audit</button>
+            </form>
+
+            <div id="lineList" class="line-list"></div>
+
+            <div class="totals-strip">
+                <div class="total-box">
+                    <div class="total-lbl">Total Quoted</div>
+                    <div id="totalQuoted" class="total-val" style="color: #f8fafc;">$0</div>
+                </div>
+                <div class="total-box">
+                    <div class="total-lbl">Approve Today (Urgent)</div>
+                    <div id="totalUrgent" class="total-val" style="color: #6ee7b7;">$0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Built-In Negotiation Scripts -->
+        <section class="card">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-green"></span>3. Counter-Questions &amp; Scripts</div>
+            </div>
+            <div id="scriptsList" class="script-list">
+                <div class="script-item">
+                    <strong>Book-Time Verification</strong>
+                    “Which labor guide (AllData, Mitchell, or ProDemand) are you pulling these hours from, and does it include overlapping teardown?”
+                </div>
+                <div class="script-item">
+                    <strong>Parts Tier Option</strong>
+                    “Are you quoting dealer OEM or OE-equivalent aftermarket (e.g., Akebono, Denso, Bosch), and what warranty comes with each?”
+                </div>
+                <div class="script-item">
+                    <strong>Show Old Parts &amp; Photos</strong>
+                    “Please hold the replaced parts or send photos/measurements (pad mm, tire 32nds, leak source) before we authorize optional items.”
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Live Local Rate & Parts Cross-Check Links -->
+        <section class="card">
+            <div class="section-header">
+                <div class="section-title"><span class="dot dot-blue"></span>4. Live Pricing Cross-Check</div>
+                <span class="badge badge-blue">One-Tap</span>
+            </div>
+            <div class="links-grid">
+                <a id="linkRepairPal" class="deep-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <div>
+                        RepairPal Estimator
+                        <span class="deep-link-sub">Local fair price range</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+                <a id="linkRockAuto" class="deep-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <div>
+                        RockAuto / Parts
+                        <span class="deep-link-sub">Wholesale part ref</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+                <a id="linkLocalRates" class="deep-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <div>
+                        Local Labor Rates
+                        <span class="deep-link-sub">Search ZIP shop rates</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+                <a id="linkBookTime" class="deep-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <div>
+                        Labor Hours Check
+                        <span class="deep-link-sub">Search book-time hrs</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="bottom-bar">
+        <div class="bottom-inner">
+            <button id="btnReset" class="btn-reset" type="button">Clear All</button>
+            <button id="btnCopy" class="btn-copy" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span id="copyLabel">Copy Action Plan</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'shop_negotiator_v1';
+
+            // Regional benchmark ranges ($/hr) by shop type
+            const RATE_BENCHMARKS = {
+                indep:  { label: 'Independent', low: 115, high: 165 },
+                euro:   { label: 'Specialty/Euro', low: 150, high: 210 },
+                dealer: { label: 'Dealership', low: 175, high: 260 }
+            };
+
+            /**
+             * Regional cost-of-labor multiplier by 3-digit ZIP prefix.
+             * Adjusts baseline labor rates & fair total estimates for the local area.
+             */
+            function getRegionProfile(zip) {
+                const z = String(zip || '').replace(/\D/g, '');
+                if (z.length < 3) {
+                    return { name: 'US Average', mult: 1.00 };
+                }
+                const p3 = parseInt(z.slice(0, 3), 10);
+                // Metro Atlanta / Stonecrest GA (300-303, 311)
+                if ((p3 >= 300 && p3 <= 303) || p3 === 311) return { name: 'Metro Atlanta, GA', mult: 0.96 };
+                // High-cost coastal metros (NYC, SF, LA, Seattle, Boston, DC, Miami)
+                if ((p3 >= 100 && p3 <= 114) || (p3 >= 940 && p3 <= 946) || (p3 >= 900 && p3 <= 928) || (p3 >= 980 && p3 <= 981) || (p3 >= 21 && p3 <= 24) || (p3 >= 200 && p3 <= 205) || (p3 >= 330 && p3 <= 332)) {
+                    return { name: 'High-Cost Metro', mult: 1.22 };
+                }
+                // Major Sunbelt / Midwest metros (Dallas, Houston, Austin, Phoenix, Denver, Chicago, Charlotte)
+                if ((p3 >= 750 && p3 <= 753) || (p3 >= 770 && p3 <= 775) || (p3 >= 786 && p3 <= 787) || (p3 >= 850 && p3 <= 853) || (p3 >= 800 && p3 <= 802) || (p3 >= 600 && p3 <= 606) || (p3 >= 280 && p3 <= 282)) {
+                    return { name: 'Major Metro', mult: 1.06 };
+                }
+                // Lower-cost rural / small-market areas
+                if ((p3 >= 350 && p3 <= 399) || (p3 >= 700 && p3 <= 749) || (p3 >= 400 && p3 <= 427)) {
+                    return { name: 'Southeast / Lower-Cost', mult: 0.90 };
+                }
+                return { name: `ZIP ${z.slice(0, 3)}xx Area`, mult: 1.00 };
+            }
+
+            /**
+             * Compute area-adjusted fair labor range ($/hr) for the selected shop type + ZIP.
+             */
+            function getAdjustedRateBench(shopType, zip) {
+                const base = RATE_BENCHMARKS[shopType] || RATE_BENCHMARKS.indep;
+                const region = getRegionProfile(zip);
+                return {
+                    label: base.label,
+                    regionName: region.name,
+                    mult: region.mult,
+                    low: Math.round((base.low * region.mult) / 5) * 5,
+                    high: Math.round((base.high * region.mult) / 5) * 5
+                };
+            }
+
+            /**
+             * Evaluate whether a quoted line total is Fair, Slightly High, or Too High
+             * relative to area-adjusted labor + typical parts markup (1.35x - 1.95x retail).
+             */
+            function evaluateLineFairness(lineTotal, estHours, refPart, bench) {
+                const fairLow  = Math.round((estHours * bench.low + refPart * 1.15) / 5) * 5;
+                const fairHigh = Math.round((estHours * bench.high + refPart * 1.85) / 5) * 5;
+                if (lineTotal <= fairLow * 0.92) {
+                    return { label: 'Good Price', cls: 'badge-green', fairLow, fairHigh };
+                }
+                if (lineTotal <= fairHigh) {
+                    return { label: 'Fair for Area', cls: 'badge-green', fairLow, fairHigh };
+                }
+                if (lineTotal <= fairHigh * 1.18) {
+                    return { label: 'Slightly High', cls: 'badge-amber', fairLow, fairHigh };
+                }
+                return { label: 'Too High for Area', cls: 'badge-red', fairLow, fairHigh };
+            }
+
+            const PRIORITY_META = {
+                urgent:   { label: 'Safety / Urgent', cls: 'badge-red' },
+                soon:     { label: 'Soon (30–90d)', cls: 'badge-amber' },
+                optional: { label: 'Optional', cls: 'badge-blue' },
+                upsell:   { label: 'Questionable Upsell', cls: 'badge-neutral' }
+            };
+
+            // Built-in typical book-time hours & retail parts cost benchmarks
+            const COMMON_REPAIRS = [
+                { match: /front brake|brake pad.*rotor|rotor.*pad/i, hrs: 1.5, part: 165 },
+                { match: /rear brake/i, hrs: 1.5, part: 155 },
+                { match: /brake pad/i, hrs: 1.0, part: 65 },
+                { match: /alternator/i, hrs: 1.8, part: 220 },
+                { match: /starter/i, hrs: 1.6, part: 185 },
+                { match: /water pump/i, hrs: 3.0, part: 140 },
+                { match: /thermostat/i, hrs: 1.4, part: 55 },
+                { match: /radiator/i, hrs: 2.5, part: 180 },
+                { match: /spark plug|ignition coil/i, hrs: 1.5, part: 95 },
+                { match: /control arm/i, hrs: 2.0, part: 140 },
+                { match: /strut|shock/i, hrs: 2.5, part: 240 },
+                { match: /wheel bearing|hub/i, hrs: 1.8, part: 130 },
+                { match: /tie rod/i, hrs: 1.2, part: 60 },
+                { match: /ball joint/i, hrs: 1.8, part: 80 },
+                { match: /battery/i, hrs: 0.4, part: 185 },
+                { match: /valve cover/i, hrs: 2.2, part: 65 },
+                { match: /oil change/i, hrs: 0.5, part: 45 },
+                { match: /alignment/i, hrs: 1.0, part: 0 },
+                { match: /ac compressor|a\/c compressor/i, hrs: 3.5, part: 340 },
+                { match: /serpentine|drive belt/i, hrs: 0.8, part: 45 },
+                { match: /timing belt/i, hrs: 5.0, part: 280 },
+                { match: /catalytic converter/i, hrs: 2.0, part: 450 },
+                { match: /o2 sensor|oxygen sensor/i, hrs: 0.8, part: 85 },
+                { match: /fuel pump/i, hrs: 2.5, part: 240 },
+                { match: /caliper/i, hrs: 1.3, part: 110 }
+            ];
+
+            function lookupRepairBenchmark(desc) {
+                const found = COMMON_REPAIRS.find(r => r.match.test(String(desc || '')));
+                return found ? { hrs: found.hrs, part: found.part, matched: true } : { hrs: 1.5, part: 100, matched: false };
+            }
+
+            const inputVehicle   = document.getElementById('inputVehicle');
+            const inputZip       = document.getElementById('inputZip');
+            const inputShopType  = document.getElementById('inputShopType');
+            const inputLaborRate = document.getElementById('inputLaborRate');
+            const saveBadge      = document.getElementById('saveBadge');
+
+            const rateMeterText  = document.getElementById('rateMeterText');
+            const rateMeterBadge = document.getElementById('rateMeterBadge');
+
+            const addLineForm    = document.getElementById('addLineForm');
+            const lineDesc       = document.getElementById('lineDesc');
+            const lineTotalQuote = document.getElementById('lineTotalQuote');
+            const linePartRef    = document.getElementById('linePartRef');
+            const lineHours      = document.getElementById('lineHours');
+            const linePriority   = document.getElementById('linePriority');
+            const lineList       = document.getElementById('lineList');
+            const lineCountBadge = document.getElementById('lineCountBadge');
+
+            const totalQuoted    = document.getElementById('totalQuoted');
+            const totalUrgent    = document.getElementById('totalUrgent');
+
+            const linkRepairPal  = document.getElementById('linkRepairPal');
+            const linkRockAuto   = document.getElementById('linkRockAuto');
+            const linkLocalRates = document.getElementById('linkLocalRates');
+            const linkBookTime   = document.getElementById('linkBookTime');
+
+            const btnReset       = document.getElementById('btnReset');
+            const btnCopy        = document.getElementById('btnCopy');
+            const copyLabel      = document.getElementById('copyLabel');
+            const toast          = document.getElementById('toast');
+
+            let lines = [];
+            let toastTimer = null;
+
+            const fmtUSD = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+
+            function escapeHTML(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        vehicle: inputVehicle.value.trim(),
+                        zip: inputZip.value.trim(),
+                        shopType: inputShopType.value,
+                        laborRate: inputLaborRate.value.trim(),
+                        lines
+                    }));
+                    saveBadge.textContent = 'Saved';
+                    saveBadge.className = 'badge badge-green';
+                    setTimeout(() => {
+                        saveBadge.textContent = 'Ready';
+                        saveBadge.className = 'badge badge-neutral';
+                    }, 900);
+                } catch (e) {}
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const d = JSON.parse(raw);
+                    if (d.vehicle) inputVehicle.value = d.vehicle;
+                    if (d.zip) inputZip.value = d.zip;
+                    if (d.shopType) inputShopType.value = d.shopType;
+                    if (d.laborRate) inputLaborRate.value = d.laborRate;
+                    if (Array.isArray(d.lines)) lines = d.lines;
+                } catch (e) {}
+            }
+
+            function updateRateAudit() {
+                const rate = parseFloat(inputLaborRate.value);
+                const bench = getAdjustedRateBench(inputShopType.value, inputZip.value);
+                if (!rate || rate <= 0) {
+                    rateMeterText.textContent = `Enter quoted rate (${bench.regionName} ${bench.label}: $${bench.low}–$${bench.high}/hr)`;
+                    rateMeterBadge.textContent = '--';
+                    rateMeterBadge.className = 'badge badge-neutral';
+                    return;
+                }
+                if (rate <= bench.high) {
+                    rateMeterText.textContent = `$${rate}/hr is in-range for ${bench.regionName} ${bench.label} ($${bench.low}–$${bench.high})`;
+                    rateMeterBadge.textContent = rate < bench.low ? 'Low / Good' : 'Fair Rate';
+                    rateMeterBadge.className = 'badge badge-green';
+                } else {
+                    const diff = Math.round(rate - bench.high);
+                    rateMeterText.textContent = `$${rate}/hr is +$${diff}/hr above ${bench.regionName} ${bench.label}`;
+                    rateMeterBadge.textContent = 'High Rate';
+                    rateMeterBadge.className = 'badge badge-red';
+                }
+            }
+
+            function updateLinks() {
+                const veh = inputVehicle.value.trim() || 'auto repair';
+                const zip = inputZip.value.trim();
+                const firstRepair = lines[0]?.desc || 'brake pads replacement';
+
+                linkRepairPal.href = `https://repairpal.com/estimator`;
+                linkRockAuto.href = `https://www.google.com/search?q=${encodeURIComponent(`${veh} ${firstRepair} part price rockauto`)}`;
+                linkLocalRates.href = `https://www.google.com/search?q=${encodeURIComponent(`auto repair shop labor rate per hour ${zip}`)}`;
+                linkBookTime.href = `https://www.google.com/search?q=${encodeURIComponent(`${veh} ${firstRepair} labor hours book time`)}`;
+            }
+
+            function renderLines() {
+                const bench = getAdjustedRateBench(inputShopType.value, inputZip.value);
+                const laborRate = parseFloat(inputLaborRate.value) || Math.round((bench.low + bench.high) / 2);
+                lineCountBadge.textContent = `${lines.length} Item${lines.length === 1 ? '' : 's'}`;
+
+                if (lines.length === 0) {
+                    lineList.innerHTML = `<div class="state-box">No quoted repairs added yet. Enter a repair name &amp; total line price to deduce labor vs. parts.</div>`;
+                    totalQuoted.textContent = '$0';
+                    totalUrgent.textContent = '$0';
+                    return;
+                }
+
+                let sumTotal = 0;
+                let sumUrgent = 0;
+                const veh = inputVehicle.value.trim() || '';
+
+                lineList.innerHTML = lines.map((item, idx) => {
+                    const bm = lookupRepairBenchmark(item.desc);
+                    const estHours = (item.hours !== '' && parseFloat(item.hours) >= 0) ? parseFloat(item.hours) : bm.hrs;
+                    const refPart  = (item.partRef !== '' && parseFloat(item.partRef) >= 0) ? parseFloat(item.partRef) : bm.part;
+                    const lineTotal = parseFloat(item.totalQuote) || (parseFloat(item.partQuote) || 0) + (estHours * laborRate);
+
+                    const deducedLabor = estHours * laborRate;
+                    const deducedPart  = Math.max(0, lineTotal - deducedLabor);
+
+                    sumTotal += lineTotal;
+                    if (item.priority === 'urgent') sumUrgent += lineTotal;
+
+                    const pMeta = PRIORITY_META[item.priority] || PRIORITY_META.optional;
+                    const verdict = evaluateLineFairness(lineTotal, estHours, refPart, bench);
+                    const flags = [
+                        `<span class="badge ${pMeta.cls}">${pMeta.label}</span>`,
+                        `<span class="badge ${verdict.cls}">${verdict.label}</span>`
+                    ];
+
+                    if (deducedPart > 0 && refPart > 0) {
+                        const mult = deducedPart / refPart;
+                        if (mult >= 2.2) {
+                            flags.push(`<span class="badge badge-red">Implied Markup: ${mult.toFixed(1)}x (High)</span>`);
+                        } else if (mult >= 1.7) {
+                            flags.push(`<span class="badge badge-amber">Implied Markup: ${mult.toFixed(1)}x</span>`);
+                        } else {
+                            flags.push(`<span class="badge badge-green">Implied Markup: ${mult.toFixed(1)}x (Fair)</span>`);
+                        }
+                    } else if (lineTotal < deducedLabor) {
+                        flags.push(`<span class="badge badge-green">Below Est. Labor</span>`);
+                    }
+
+                    const autoNote = (item.hours === '' && item.partRef === '') ? (bm.matched ? ' (auto-est)' : ' (default est)') : '';
+                    const checkUrl = `https://www.google.com/search?q=${encodeURIComponent(`${veh} ${item.desc} parts price labor hours`)}`;
+
+                    return `
+                        <div class="line-item priority-${item.priority}">
+                            <div class="line-top">
+                                <div class="line-name">${escapeHTML(item.desc)}</div>
+                                <div class="line-total">${fmtUSD(lineTotal)}</div>
+                            </div>
+                            <div class="line-meta">
+                                <span>Est. Labor: <strong>${estHours} hr</strong> (${fmtUSD(deducedLabor)} @ $${laborRate}/hr)</span>
+                                <span>•</span>
+                                <span>Implied Part: <strong>${fmtUSD(deducedPart)}</strong>${refPart > 0 ? ` (Ref ${fmtUSD(refPart)})` : ''}${autoNote}</span>
+                                <span>•</span>
+                                <span>${escapeHTML(bench.regionName)} Fair Est: <strong>${fmtUSD(verdict.fairLow)}–${fmtUSD(verdict.fairHigh)}</strong></span>
+                            </div>
+                            <div class="line-flags">${flags.join('')}</div>
+                            <div class="line-actions">
+                                <a class="mini-link" href="${checkUrl}" target="_blank" rel="noopener noreferrer">Check parts &amp; book hrs ↗</a>
+                                <button type="button" class="btn-remove" data-remove-idx="${idx}">Remove</button>
+                            </div>
+                        </div>`;
+                }).join('');
+
+                totalQuoted.textContent = fmtUSD(sumTotal);
+                totalUrgent.textContent = fmtUSD(sumUrgent);
+            }
+
+            function copyActionPlan() {
+                const veh = inputVehicle.value.trim() || 'Vehicle';
+                const bench = getAdjustedRateBench(inputShopType.value, inputZip.value);
+                const rate = parseFloat(inputLaborRate.value) || Math.round((bench.low + bench.high) / 2);
+
+                const textLines = [
+                    `🛠️ ${veh.toUpperCase()} — SHOP QUOTE AUDIT`,
+                    `Shop Type: ${bench.label} (${bench.regionName}) | Rate Used: $${rate}/hr (Typical: $${bench.low}–$${bench.high}/hr)`
+                ];
+
+                if (lines.length > 0) {
+                    let sumTotal = 0;
+                    let sumUrgent = 0;
+                    textLines.push('', 'Line-Item Breakdown (Deduced Labor vs. Parts):');
+                    lines.forEach((it) => {
+                        const bm = lookupRepairBenchmark(it.desc);
+                        const hrs = (it.hours !== '' && parseFloat(it.hours) >= 0) ? parseFloat(it.hours) : bm.hrs;
+                        const ref = (it.partRef !== '' && parseFloat(it.partRef) >= 0) ? parseFloat(it.partRef) : bm.part;
+                        const tot = parseFloat(it.totalQuote) || (parseFloat(it.partQuote) || 0) + (hrs * rate);
+                        const lab = hrs * rate;
+                        const impPart = Math.max(0, tot - lab);
+                        const verdict = evaluateLineFairness(tot, hrs, ref, bench);
+                        sumTotal += tot;
+                        if (it.priority === 'urgent') sumUrgent += tot;
+                        const pLbl = (PRIORITY_META[it.priority] || PRIORITY_META.optional).label;
+                        const markupNote = (impPart > 0 && ref > 0) ? ` [~${(impPart / ref).toFixed(1)}x parts]` : '';
+                        textLines.push(`• ${it.desc}: ${fmtUSD(tot)} — ${verdict.label} (Est. Fair ${fmtUSD(verdict.fairLow)}–${fmtUSD(verdict.fairHigh)} | ${pLbl}, ~${fmtUSD(lab)} labor / ${fmtUSD(impPart)} parts)${markupNote}`);
+                    });
+                    textLines.push('', `Total Quoted: ${fmtUSD(sumTotal)} | Urgent Only: ${fmtUSD(sumUrgent)}`);
+                }
+
+                textLines.push(
+                    '',
+                    'Questions for Service Advisor:',
+                    '• Which labor guide (AllData/Mitchell) & is overlapping teardown deducted?',
+                    '• OEM vs. OE-equivalent aftermarket part options & warranty?',
+                    '• Please hold old parts or send photos/measurements for deferred items.'
+                );
+
+                const out = textLines.join('\n');
+                const onOk = () => {
+                    copyLabel.textContent = 'Copied ✓';
+                    showToast('Action plan copied!');
+                    setTimeout(() => { copyLabel.textContent = 'Copy Action Plan'; }, 1800);
+                };
+
+                const ta = document.createElement('textarea');
+                ta.value = out;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, 99999);
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(ta);
+                if (ok) onOk();
+                else if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(out).then(onOk).catch(() => showToast('Copy failed'));
+                } else showToast('Copy failed');
+            }
+
+            // Events
+            [inputVehicle, inputZip, inputShopType, inputLaborRate].forEach(el => {
+                el.addEventListener('input', () => {
+                    updateRateAudit();
+                    renderLines();
+                    updateLinks();
+                    saveState();
+                });
+                el.addEventListener('change', () => {
+                    updateRateAudit();
+                    renderLines();
+                    updateLinks();
+                    saveState();
+                });
+            });
+
+            addLineForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const desc = lineDesc.value.trim();
+                const totalQuote = lineTotalQuote.value.trim();
+                if (!desc || !totalQuote) {
+                    showToast('Enter repair name & total price');
+                    (!desc ? lineDesc : lineTotalQuote).focus();
+                    return;
+                }
+                lines.push({
+                    desc,
+                    totalQuote,
+                    partRef: linePartRef.value.trim(),
+                    hours: lineHours.value.trim(),
+                    priority: linePriority.value
+                });
+                lineDesc.value = '';
+                lineTotalQuote.value = '';
+                linePartRef.value = '';
+                lineHours.value = '';
+                renderLines();
+                updateLinks();
+                saveState();
+                showToast('Repair line added');
+            });
+
+            lineList.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-remove-idx]');
+                if (!btn) return;
+                lines.splice(Number(btn.dataset.removeIdx), 1);
+                renderLines();
+                updateLinks();
+                saveState();
+                showToast('Line removed');
+            });
+
+            btnReset.addEventListener('click', () => {
+                inputVehicle.value = '';
+                inputZip.value = '';
+                inputShopType.value = 'indep';
+                inputLaborRate.value = '';
+                lines = [];
+                updateRateAudit();
+                renderLines();
+                updateLinks();
+                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                showToast('Cleared');
+            });
+
+            btnCopy.addEventListener('click', copyActionPlan);
+
+            // Init
+            loadState();
+            updateRateAudit();
+            renderLines();
+            updateLinks();
+        })();
+    </script>
+</body>
+</html>
